@@ -1,7 +1,63 @@
-<section class="dashboard-card">
-  <span class="eyebrow">EMPLOYER WORKSPACE</span>
-  <h1>Welcome, <%= user.name %></h1>
-  <p class="dashboard-copy">Your employer account is ready. Company approval and internship tools will appear here.</p>
-  <div class="role-badge"><%= user.role %> account</div>
-  <form method="post" action="/logout"><button class="button button-secondary" type="submit">Log out</button></form>
+<section class="dashboard-heading">
+  <div>
+    <span class="eyebrow">EMPLOYER OVERVIEW</span>
+    <h1>Welcome back, <%= user.name %></h1>
+    <p>Manage your company presence and connect with emerging talent.</p>
+  </div>
+  <a class="button button-primary" href="#" data-placeholder-navigation><i data-lucide="plus"></i>Create a posting</a>
+</section>
+
+<section class="dashboard-grid stat-grid" aria-label="Employer statistics">
+  <article class="stat-card">
+    <div class="stat-card-top"><span class="stat-card-label">Active postings</span><span class="stat-card-icon"><i data-lucide="briefcase-business"></i></span></div>
+    <strong class="stat-card-value">0</strong><small class="stat-card-caption">Roles accepting applications</small>
+  </article>
+  <article class="stat-card">
+    <div class="stat-card-top"><span class="stat-card-label">Applicants</span><span class="stat-card-icon teal"><i data-lucide="users-round"></i></span></div>
+    <strong class="stat-card-value">0</strong><small class="stat-card-caption">Across all your postings</small>
+  </article>
+  <article class="stat-card">
+    <div class="stat-card-top"><span class="stat-card-label">Shortlisted</span><span class="stat-card-icon amber"><i data-lucide="user-round-check"></i></span></div>
+    <strong class="stat-card-value">0</strong><small class="stat-card-caption">Candidates to follow up with</small>
+  </article>
+  <article class="stat-card">
+    <div class="stat-card-top"><span class="stat-card-label">Company profile</span><span class="stat-card-icon green"><i data-lucide="building-2"></i></span></div>
+    <strong class="stat-card-value stat-card-value-label">Pending</strong><small class="stat-card-caption">Review by university staff</small>
+  </article>
+</section>
+
+<section class="dashboard-grid dashboard-lower-grid">
+  <article class="card welcome-card">
+    <i class="welcome-icon" data-lucide="users-round"></i>
+    <span class="eyebrow eyebrow-on-gradient">GROW YOUR TEAM</span>
+    <h2>Meet the next generation of talent.</h2>
+    <p>Share meaningful opportunities and build a stronger pipeline of internship candidates.</p>
+    <a class="button" href="#" data-placeholder-navigation>Create a posting <i data-lucide="arrow-right"></i></a>
+  </article>
+  <article class="card">
+    <div class="card-header">
+      <div><h2 class="card-title">Company review</h2><p class="card-description">Your account onboarding</p></div>
+      <span class="status-badge status-submitted"><span class="status-dot"></span>Pending review</span>
+    </div>
+    <div class="role-detail">
+      <span class="role-detail-icon"><i data-lucide="building-2"></i></span>
+      <span class="role-detail-copy"><strong>Company profile</strong><small>Waiting for approval</small></span>
+    </div>
+    <div class="role-detail">
+      <span class="role-detail-icon"><i data-lucide="circle-check"></i></span>
+      <span class="role-detail-copy"><strong>Next step</strong><small>Complete your company details</small></span>
+    </div>
+  </article>
+</section>
+
+<section class="card dashboard-activity-card">
+  <div class="card-header">
+    <div><h2 class="card-title">Recent applicants</h2><p class="card-description">Review candidates interested in your roles</p></div>
+    <a href="#" data-placeholder-navigation>View applicants</a>
+  </div>
+  <div class="empty-state">
+    <span class="empty-state-icon"><i data-lucide="users-round"></i></span>
+    <h3>No applicants yet</h3>
+    <p>Once you publish an internship, candidate applications will appear here.</p>
+  </div>
 </section>

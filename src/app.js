@@ -17,7 +17,15 @@ function createApp(options = {}) {
   app.set('views', path.join(__dirname, 'views'));
   app.set('view engine', 'ejs');
   app.set('layout', 'layouts/main');
-  app.use(helmet());
+  app.use(helmet({
+    contentSecurityPolicy: {
+      directives: {
+        scriptSrc: ["'self'", 'https://unpkg.com'],
+        styleSrc: ["'self'", 'https://fonts.googleapis.com'],
+        fontSrc: ["'self'", 'https://fonts.gstatic.com']
+      }
+    }
+  }));
   app.use(morgan('dev'));
   app.use(createSessionMiddleware(options.sessionStore));
   app.use(flash());
@@ -34,6 +42,7 @@ function createApp(options = {}) {
       success: req.flash('success'),
       error: req.flash('error')
     };
+    res.locals.currentPath = req.path;
     next();
   });
   app.use(routes);

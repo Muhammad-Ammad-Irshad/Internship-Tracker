@@ -1,0 +1,32 @@
+<header class="topbar">
+  <div class="topbar-leading">
+    <% if (user) { %>
+      <button class="icon-button mobile-menu-toggle" type="button" data-sidebar-toggle aria-label="Open navigation" aria-expanded="false">
+        <i data-lucide="menu"></i>
+      </button>
+    <% } %>
+    <div class="breadcrumb">
+      <span><%= user ? 'Workspace' : 'Internship Tracker' %></span>
+      <% if (user) { %><i data-lucide="chevron-right"></i><strong>Dashboard</strong><% } %>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button class="icon-button notification-button" type="button" aria-label="Notifications, 2 unread">
+      <i data-lucide="bell"></i>
+      <span class="notification-count" aria-hidden="true">2</span>
+    </button>
+    <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="Toggle dark mode" title="Toggle dark mode">
+      <i class="theme-icon-light" data-lucide="moon"></i>
+      <i class="theme-icon-dark" data-lucide="sun"></i>
+    </button>
+    <% if (user) { %>
+      <div class="topbar-user">
+        <span class="avatar avatar-small"><%= user.name.split(' ').map((part) => part.charAt(0)).slice(0, 2).join('').toUpperCase() %></span>
+        <span class="topbar-user-copy"><strong><%= user.name %></strong><small><%= user.role %></small></span>
+      </div>
+      <form class="logout-form" method="post" action="/logout">
+        <button class="button button-ghost logout-button" type="submit"><i data-lucide="log-out"></i><span>Log out</span></button>
+      </form>
+    <% } %>
+  </div>
+</header>

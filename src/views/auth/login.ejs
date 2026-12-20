@@ -1,24 +1,37 @@
+<%
+  const emailError = errors.find((error) => error.path === 'email');
+  const passwordError = errors.find((error) => error.path === 'password');
+  const formErrors = errors.filter((error) => !error.path);
+%>
 <section class="auth-card">
   <div class="auth-intro">
     <span class="eyebrow">WELCOME BACK</span>
-    <h1>Log in to your account</h1>
-    <p>Pick up where you left off and keep your internship journey moving.</p>
+    <h1>Sign in to your account</h1>
+    <p>Continue building your path to a great internship.</p>
   </div>
-  <% if (errors.length) { %>
+  <% if (formErrors.length) { %>
     <ul class="form-errors" role="alert" aria-live="polite">
-      <% errors.forEach((error) => { %><li><%= error.msg %></li><% }); %>
+      <% formErrors.forEach((error) => { %><li><%= error.msg %></li><% }); %>
     </ul>
   <% } %>
-  <form class="auth-form" method="post" action="/login">
+  <form class="auth-form" method="post" action="/login" data-validate-form novalidate>
     <div class="form-field">
       <label for="email">Email address</label>
-      <input id="email" name="email" type="email" autocomplete="email" value="<%= values.email || '' %>" required>
+      <input id="email" name="email" type="email" autocomplete="email" value="<%= values.email || '' %>" required class="<%= emailError ? 'is-invalid' : '' %>" aria-invalid="<%= emailError ? 'true' : 'false' %>" aria-describedby="email-validation">
+      <small id="email-validation" class="validation-message" data-validation-message><%= emailError ? emailError.msg : '' %></small>
     </div>
     <div class="form-field">
       <label for="password">Password</label>
-      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <div class="input-with-action">
+        <input id="password" name="password" type="password" autocomplete="current-password" required class="<%= passwordError ? 'is-invalid' : '' %>" aria-invalid="<%= passwordError ? 'true' : 'false' %>" aria-describedby="password-validation">
+        <button class="input-action" type="button" data-password-toggle aria-controls="password" aria-label="Show password" aria-pressed="false">
+          <i data-password-show data-lucide="eye"></i>
+          <i data-password-hide data-lucide="eye-off" hidden></i>
+        </button>
+      </div>
+      <small id="password-validation" class="validation-message" data-validation-message><%= passwordError ? passwordError.msg : '' %></small>
     </div>
-    <button class="button button-primary" type="submit">Log in</button>
+    <button class="button button-primary" type="submit">Sign in</button>
   </form>
   <p class="auth-switch">New to Internship Tracker? <a href="/register">Create an account</a></p>
 </section>

@@ -2,13 +2,14 @@ const { validationResult } = require('express-validator');
 const authService = require('../services/authService');
 
 function showRegister(req, res) {
-  res.render('auth/register', { values: {}, errors: [] });
+  res.render('auth/register', { layout: 'layouts/auth', values: {}, errors: [] });
 }
 
 async function register(req, res, next) {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).render('auth/register', {
+      layout: 'layouts/auth',
       values: { name: req.body.name, email: req.body.email, role: req.body.role },
       errors: errors.array()
     });
@@ -21,6 +22,7 @@ async function register(req, res, next) {
   } catch (error) {
     if (error.name === 'DuplicateEmailError' || error.name === 'InvalidRoleError') {
       return res.status(400).render('auth/register', {
+        layout: 'layouts/auth',
         values: { name: req.body.name, email: req.body.email, role: req.body.role },
         errors: [{ msg: error.message }]
       });
@@ -30,13 +32,14 @@ async function register(req, res, next) {
 }
 
 function showLogin(req, res) {
-  res.render('auth/login', { values: {}, errors: [] });
+  res.render('auth/login', { layout: 'layouts/auth', values: {}, errors: [] });
 }
 
 async function login(req, res, next) {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).render('auth/login', {
+      layout: 'layouts/auth',
       values: { email: req.body.email },
       errors: errors.array()
     });
@@ -60,6 +63,7 @@ async function login(req, res, next) {
   } catch (error) {
     if (error.name === 'AuthenticationError') {
       return res.status(401).render('auth/login', {
+        layout: 'layouts/auth',
         values: { email: req.body.email },
         errors: [{ msg: error.message }]
       });

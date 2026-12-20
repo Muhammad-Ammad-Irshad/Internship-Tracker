@@ -1,7 +1,65 @@
-<section class="dashboard-card">
-  <span class="eyebrow">OFFICER WORKSPACE</span>
-  <h1>Welcome, <%= user.name %></h1>
-  <p class="dashboard-copy">Your officer workspace is ready for internship and account oversight.</p>
-  <div class="role-badge"><%= user.role %> account</div>
-  <form method="post" action="/logout"><button class="button button-secondary" type="submit">Log out</button></form>
+<section class="dashboard-heading">
+  <div>
+    <span class="eyebrow">OFFICER OVERVIEW</span>
+    <h1>Welcome back, <%= user.name %></h1>
+    <p>Keep internship operations on track across the university community.</p>
+  </div>
+  <a class="button button-secondary" href="#" data-placeholder-navigation><i data-lucide="download"></i>Export report</a>
+</section>
+
+<section class="dashboard-grid stat-grid" aria-label="Officer statistics">
+  <article class="stat-card">
+    <div class="stat-card-top"><span class="stat-card-label">Company approvals</span><span class="stat-card-icon amber"><i data-lucide="building-2"></i></span></div>
+    <strong class="stat-card-value">0</strong><small class="stat-card-caption">Waiting for review</small>
+  </article>
+  <article class="stat-card">
+    <div class="stat-card-top"><span class="stat-card-label">Internship approvals</span><span class="stat-card-icon"><i data-lucide="clipboard-check"></i></span></div>
+    <strong class="stat-card-value">0</strong><small class="stat-card-caption">Listings to review</small>
+  </article>
+  <article class="stat-card">
+    <div class="stat-card-top"><span class="stat-card-label">Active students</span><span class="stat-card-icon teal"><i data-lucide="graduation-cap"></i></span></div>
+    <strong class="stat-card-value">0</strong><small class="stat-card-caption">Registered student accounts</small>
+  </article>
+  <article class="stat-card">
+    <div class="stat-card-top"><span class="stat-card-label">Active employers</span><span class="stat-card-icon green"><i data-lucide="briefcase-business"></i></span></div>
+    <strong class="stat-card-value">0</strong><small class="stat-card-caption">Approved organizations</small>
+  </article>
+</section>
+
+<section class="dashboard-grid dashboard-lower-grid">
+  <article class="card welcome-card">
+    <i class="welcome-icon" data-lucide="shield-check"></i>
+    <span class="eyebrow eyebrow-on-gradient">UNIVERSITY WORKSPACE</span>
+    <h2>Support every step of the internship journey.</h2>
+    <p>Review submissions, connect students with employers, and keep the opportunity pipeline moving.</p>
+    <a class="button" href="#" data-placeholder-navigation>Review approvals <i data-lucide="arrow-right"></i></a>
+  </article>
+  <article class="card">
+    <div class="card-header">
+      <div><h2 class="card-title">Review queue</h2><p class="card-description">Items that may need your attention</p></div>
+      <span class="status-badge status-submitted"><span class="status-dot"></span>0 pending</span>
+    </div>
+    <div class="role-detail">
+      <span class="role-detail-icon"><i data-lucide="building-2"></i></span>
+      <span class="role-detail-copy"><strong>Company profiles</strong><small>New employer registrations</small></span>
+      <strong>0</strong>
+    </div>
+    <div class="role-detail">
+      <span class="role-detail-icon"><i data-lucide="briefcase-business"></i></span>
+      <span class="role-detail-copy"><strong>Internship listings</strong><small>New postings submitted</small></span>
+      <strong>0</strong>
+    </div>
+  </article>
+</section>
+
+<section class="card dashboard-activity-card">
+  <div class="card-header">
+    <div><h2 class="card-title">Recent activity</h2><p class="card-description">A snapshot of activity across the platform</p></div>
+    <a href="#" data-placeholder-navigation>View reports</a>
+  </div>
+  <div class="empty-state">
+    <span class="empty-state-icon"><i data-lucide="activity"></i></span>
+    <h3>Nothing to review right now</h3>
+    <p>New approvals and account activity will be listed here as they come in.</p>
+  </div>
 </section>

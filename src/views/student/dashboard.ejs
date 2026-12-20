@@ -1,7 +1,65 @@
-<section class="dashboard-card">
-  <span class="eyebrow">STUDENT WORKSPACE</span>
-  <h1>Welcome, <%= user.name %></h1>
-  <p class="dashboard-copy">Your internship journey starts here. Your profile and applications will be available from this dashboard.</p>
-  <div class="role-badge"><%= user.role %> account</div>
-  <form method="post" action="/logout"><button class="button button-secondary" type="submit">Log out</button></form>
+<section class="dashboard-heading">
+  <div>
+    <span class="eyebrow">STUDENT OVERVIEW</span>
+    <h1>Welcome back, <%= user.name %></h1>
+    <p>Keep your internship search organized and moving forward.</p>
+  </div>
+  <a class="button button-primary" href="#" data-placeholder-navigation><i data-lucide="search"></i>Browse internships</a>
+</section>
+
+<section class="dashboard-grid stat-grid" aria-label="Student statistics">
+  <article class="stat-card">
+    <div class="stat-card-top"><span class="stat-card-label">Applications</span><span class="stat-card-icon"><i data-lucide="files"></i></span></div>
+    <strong class="stat-card-value">0</strong><small class="stat-card-caption">Applications submitted</small>
+  </article>
+  <article class="stat-card">
+    <div class="stat-card-top"><span class="stat-card-label">In review</span><span class="stat-card-icon teal"><i data-lucide="scan-search"></i></span></div>
+    <strong class="stat-card-value">0</strong><small class="stat-card-caption">Waiting for an update</small>
+  </article>
+  <article class="stat-card">
+    <div class="stat-card-top"><span class="stat-card-label">Interviews</span><span class="stat-card-icon amber"><i data-lucide="calendar-check"></i></span></div>
+    <strong class="stat-card-value">0</strong><small class="stat-card-caption">Upcoming conversations</small>
+  </article>
+  <article class="stat-card">
+    <div class="stat-card-top"><span class="stat-card-label">Saved roles</span><span class="stat-card-icon green"><i data-lucide="bookmark"></i></span></div>
+    <strong class="stat-card-value">0</strong><small class="stat-card-caption">Opportunities to revisit</small>
+  </article>
+</section>
+
+<section class="dashboard-grid dashboard-lower-grid">
+  <article class="card welcome-card">
+    <i class="welcome-icon" data-lucide="move-up-right"></i>
+    <span class="eyebrow eyebrow-on-gradient">YOUR NEXT STEP</span>
+    <h2>Find a role that fits your ambition.</h2>
+    <p>Explore internships, save the ones you like, and keep every application in one clear view.</p>
+    <a class="button" href="#" data-placeholder-navigation>Explore opportunities <i data-lucide="arrow-right"></i></a>
+  </article>
+  <article class="card">
+    <div class="card-header">
+      <div><h2 class="card-title">Application overview</h2><p class="card-description">Your progress at a glance</p></div>
+      <i data-lucide="chart-no-axes-column-increasing"></i>
+    </div>
+    <div class="role-detail">
+      <span class="role-detail-icon"><i data-lucide="send"></i></span>
+      <span class="role-detail-copy"><strong>Submitted</strong><small>Applications sent to employers</small></span>
+      <strong>0</strong>
+    </div>
+    <div class="role-detail">
+      <span class="role-detail-icon"><i data-lucide="calendar-days"></i></span>
+      <span class="role-detail-copy"><strong>Next interview</strong><small>Your upcoming interviews</small></span>
+      <strong>—</strong>
+    </div>
+  </article>
+</section>
+
+<section class="card dashboard-activity-card">
+  <div class="card-header">
+    <div><h2 class="card-title">Recent applications</h2><p class="card-description">Keep track of your latest activity</p></div>
+    <a href="#" data-placeholder-navigation>View all</a>
+  </div>
+  <div class="empty-state">
+    <span class="empty-state-icon"><i data-lucide="file-search-2"></i></span>
+    <h3>Your applications will show up here</h3>
+    <p>When you apply for an internship, you can follow its status from this space.</p>
+  </div>
 </section>

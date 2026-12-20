@@ -1,0 +1,13 @@
+<%
+  const label = typeof status === 'undefined' ? 'Submitted' : status;
+  const badgeClasses = {
+    'Submitted': 'status-submitted',
+    'Under Review': 'status-under-review',
+    'Shortlisted': 'status-shortlisted',
+    'Interview Scheduled': 'status-interview-scheduled',
+    'Selected': 'status-selected',
+    'Rejected': 'status-rejected',
+    'Withdrawn': 'status-withdrawn'
+  };
+%>
+<span class="status-badge <%= badgeClasses[label] || 'status-submitted' %>"><span class="status-dot"></span><%= label %></span>

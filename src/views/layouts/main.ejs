@@ -1,31 +1,39 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Internship Application Tracker</title>
+    <meta name="theme-color" content="#f8fafc">
+    <title>Internship Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/app.css">
   </head>
-  <body>
-    <header class="site-header">
-      <a class="brand" href="/">Internship Tracker</a>
-      <% if (user) { %>
-        <span class="signed-in-as"><%= user.name %> · <%= user.role %></span>
-      <% } %>
-    </header>
-    <% if (flash.success.length) { %>
-      <div class="flash flash-success" role="status">
-        <% flash.success.forEach((message) => { %><p><%= message %></p><% }); %>
+  <body class="dashboard-page">
+    <% if (user) { %>
+    <div class="app-shell">
+      <%- include('../partials/sidebar') %>
+      <button class="sidebar-scrim" type="button" data-sidebar-overlay aria-label="Close navigation" hidden></button>
+      <div class="app-main">
+        <%- include('../partials/topbar') %>
+        <%- include('../partials/toast') %>
+        <main class="content-container">
+          <%- body %>
+        </main>
+      </div>
+    </div>
+    <% } else { %>
+      <div class="public-shell">
+        <%- include('../partials/topbar') %>
+        <%- include('../partials/toast') %>
+        <main class="content-container public-content">
+          <%- body %>
+        </main>
       </div>
     <% } %>
-    <% if (flash.error.length) { %>
-      <div class="flash flash-error" role="alert">
-        <% flash.error.forEach((message) => { %><p><%= message %></p><% }); %>
-      </div>
-    <% } %>
-    <main class="page-shell">
-      <%- body %>
-    </main>
-    <footer class="site-footer">A clearer path from application to opportunity.</footer>
+    <%- include('../partials/modal') %>
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+    <script src="/js/app.js" defer></script>
   </body>
 </html>

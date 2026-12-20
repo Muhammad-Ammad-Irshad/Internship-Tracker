@@ -1,36 +1,53 @@
+<%
+  const nameError = errors.find((error) => error.path === 'name');
+  const emailError = errors.find((error) => error.path === 'email');
+  const passwordError = errors.find((error) => error.path === 'password');
+  const roleError = errors.find((error) => error.path === 'role');
+  const formErrors = errors.filter((error) => !error.path);
+%>
 <section class="auth-card">
   <div class="auth-intro">
     <span class="eyebrow">GET STARTED</span>
     <h1>Create your account</h1>
-    <p>Join the tracker to manage your internship journey in one place.</p>
+    <p>Join the tracker and take the next step in your career.</p>
   </div>
-  <% if (errors.length) { %>
+  <% if (formErrors.length) { %>
     <ul class="form-errors" role="alert" aria-live="polite">
-      <% errors.forEach((error) => { %><li><%= error.msg %></li><% }); %>
+      <% formErrors.forEach((error) => { %><li><%= error.msg %></li><% }); %>
     </ul>
   <% } %>
-  <form class="auth-form" method="post" action="/register">
+  <form class="auth-form" method="post" action="/register" data-validate-form novalidate>
     <div class="form-field">
       <label for="name">Full name</label>
-      <input id="name" name="name" type="text" autocomplete="name" value="<%= values.name || '' %>" required>
+      <input id="name" name="name" type="text" autocomplete="name" value="<%= values.name || '' %>" required class="<%= nameError ? 'is-invalid' : '' %>" aria-invalid="<%= nameError ? 'true' : 'false' %>" aria-describedby="name-validation">
+      <small id="name-validation" class="validation-message" data-validation-message><%= nameError ? nameError.msg : '' %></small>
     </div>
     <div class="form-field">
       <label for="email">Email address</label>
-      <input id="email" name="email" type="email" autocomplete="email" value="<%= values.email || '' %>" required>
+      <input id="email" name="email" type="email" autocomplete="email" value="<%= values.email || '' %>" required class="<%= emailError ? 'is-invalid' : '' %>" aria-invalid="<%= emailError ? 'true' : 'false' %>" aria-describedby="email-validation">
+      <small id="email-validation" class="validation-message" data-validation-message><%= emailError ? emailError.msg : '' %></small>
     </div>
     <div class="form-field">
       <label for="password">Password</label>
-      <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="password-hint">
-      <small id="password-hint">At least 8 characters, including a letter and a number.</small>
+      <div class="input-with-action">
+        <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" pattern="(?=.*[A-Za-z])(?=.*[0-9]).{8,}" title="Use at least 8 characters, including a letter and a number." required class="<%= passwordError ? 'is-invalid' : '' %>" aria-invalid="<%= passwordError ? 'true' : 'false' %>" aria-describedby="password-hint password-validation">
+        <button class="input-action" type="button" data-password-toggle aria-controls="password" aria-label="Show password" aria-pressed="false">
+          <i data-password-show data-lucide="eye"></i>
+          <i data-password-hide data-lucide="eye-off" hidden></i>
+        </button>
+      </div>
+      <small id="password-hint" class="field-hint">At least 8 characters, including a letter and a number.</small>
+      <small id="password-validation" class="validation-message" data-validation-message><%= passwordError ? passwordError.msg : '' %></small>
     </div>
     <div class="form-field">
       <label for="role">I am registering as</label>
-      <select id="role" name="role" required>
+      <select id="role" name="role" required class="<%= roleError ? 'is-invalid' : '' %>" aria-invalid="<%= roleError ? 'true' : 'false' %>" aria-describedby="role-validation">
         <option value="student" <%= values.role === 'student' || !values.role ? 'selected' : '' %>>Student</option>
         <option value="employer" <%= values.role === 'employer' ? 'selected' : '' %>>Employer</option>
       </select>
+      <small id="role-validation" class="validation-message" data-validation-message><%= roleError ? roleError.msg : '' %></small>
     </div>
     <button class="button button-primary" type="submit">Create account</button>
   </form>
-  <p class="auth-switch">Already have an account? <a href="/login">Log in</a></p>
+  <p class="auth-switch">Already have an account? <a href="/login">Sign in</a></p>
 </section>

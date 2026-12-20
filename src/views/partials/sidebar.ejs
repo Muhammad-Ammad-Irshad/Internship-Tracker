@@ -1,0 +1,57 @@
+<%
+  const roleLinks = {
+    student: [
+      { label: 'Dashboard', href: '/student/dashboard', icon: 'layout-dashboard' },
+      { label: 'Browse Internships', href: '#', icon: 'compass', placeholder: true },
+      { label: 'My Applications', href: '#', icon: 'files', placeholder: true },
+      { label: 'Profile', href: '#', icon: 'user-round', placeholder: true }
+    ],
+    employer: [
+      { label: 'Dashboard', href: '/employer/dashboard', icon: 'layout-dashboard' },
+      { label: 'Company Profile', href: '#', icon: 'building-2', placeholder: true },
+      { label: 'My Postings', href: '#', icon: 'briefcase', placeholder: true },
+      { label: 'Applicants', href: '#', icon: 'users-round', placeholder: true }
+    ],
+    officer: [
+      { label: 'Dashboard', href: '/officer/dashboard', icon: 'layout-dashboard' },
+      { label: 'Approvals', href: '#', icon: 'clipboard-check', placeholder: true },
+      { label: 'Users', href: '#', icon: 'users-round', placeholder: true },
+      { label: 'Reports', href: '#', icon: 'chart-no-axes-column-increasing', placeholder: true }
+    ]
+  };
+  const sidebarLinks = user ? roleLinks[user.role] || [] : [];
+%>
+<aside class="sidebar" data-sidebar>
+  <a class="brand sidebar-brand" href="/">
+    <span class="brand-icon"><i data-lucide="briefcase-business"></i></span>
+    <span>Internship Tracker</span>
+  </a>
+  <% if (user) { %>
+    <div class="sidebar-workspace">
+      <span class="workspace-mark"><i data-lucide="layers-3"></i></span>
+      <span><strong><%= user.role.charAt(0).toUpperCase() + user.role.slice(1) %></strong><small>Workspace</small></span>
+      <i class="workspace-chevron" data-lucide="chevrons-up-down"></i>
+    </div>
+    <span class="sidebar-section-label">MENU</span>
+    <nav class="sidebar-nav" aria-label="Main navigation">
+      <% sidebarLinks.forEach((link) => { %>
+        <% const active = currentPath === link.href; %>
+        <a class="nav-link <%= active ? 'is-active' : '' %>" href="<%= link.href %>" <%= active ? 'aria-current="page"' : '' %> <%= link.placeholder ? 'data-placeholder-navigation' : '' %>>
+          <i data-lucide="<%= link.icon %>"></i>
+          <span><%= link.label %></span>
+          <% if (link.placeholder) { %><span class="nav-coming-soon">Soon</span><% } %>
+        </a>
+      <% }); %>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="sidebar-help">
+        <span class="help-icon"><i data-lucide="circle-help"></i></span>
+        <div><strong>Need a hand?</strong><small>We're here to help.</small></div>
+      </div>
+      <div class="sidebar-user">
+        <span class="avatar"><%= user.name.split(' ').map((part) => part.charAt(0)).slice(0, 2).join('').toUpperCase() %></span>
+        <span class="sidebar-user-copy"><strong><%= user.name %></strong><small><%= user.role %></small></span>
+      </div>
+    </div>
+  <% } %>
+</aside>

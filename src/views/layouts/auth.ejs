@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8fafc">
+    <title>Account access | Internship Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/app.css">
+  </head>
+  <body class="auth-page">
+    <main class="auth-layout">
+      <aside class="auth-brand-panel">
+        <a class="brand brand-on-gradient" href="/">
+          <span class="brand-icon"><i data-lucide="briefcase-business"></i></span>
+          Internship Tracker
+        </a>
+        <div class="auth-brand-copy">
+          <span class="eyebrow eyebrow-on-gradient">YOUR NEXT CHAPTER</span>
+          <h1>Make every opportunity count.</h1>
+          <p>One place to discover opportunities, manage applications, and move your career forward.</p>
+        </div>
+        <div class="auth-brand-note">
+          <span class="brand-note-icon"><i data-lucide="sparkles"></i></span>
+          <span>Small steps today. Strong careers tomorrow.</span>
+        </div>
+        <span class="auth-brand-orb auth-brand-orb-one"></span>
+        <span class="auth-brand-orb auth-brand-orb-two"></span>
+      </aside>
+      <section class="auth-content-panel">
+        <div class="auth-content-top">
+          <span class="auth-mobile-brand">Internship Tracker</span>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="Toggle dark mode" title="Toggle dark mode">
+            <i class="theme-icon-light" data-lucide="moon"></i>
+            <i class="theme-icon-dark" data-lucide="sun"></i>
+          </button>
+        </div>
+        <%- include('../partials/toast') %>
+        <div class="auth-content">
+          <%- body %>
+        </div>
+        <p class="auth-footnote">By continuing, you agree to use the platform responsibly.</p>
+      </section>
+    </main>
+    <%- include('../partials/modal') %>
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+    <script src="/js/app.js" defer></script>
+  </body>
+</html>
