@@ -1,0 +1,7 @@
+<section class="dashboard-card">
+  <span class="eyebrow">EMPLOYER WORKSPACE</span>
+  <h1>Welcome, <%= user.name %></h1>
+  <p class="dashboard-copy">Your employer account is ready. Company approval and internship tools will appear here.</p>
+  <div class="role-badge"><%= user.role %> account</div>
+  <form method="post" action="/logout"><button class="button button-secondary" type="submit">Log out</button></form>
+</section>

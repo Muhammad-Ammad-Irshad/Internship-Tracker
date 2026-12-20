@@ -11,7 +11,13 @@
     "dev": "nodemon src/server.js",
     "test": "jest --runInBand",
     "migrate": "sequelize-cli db:migrate",
+    "migrate:test": "set \"NODE_ENV=test\" && sequelize-cli db:migrate --env test",
     "seed": "sequelize-cli db:seed:all"
+  },
+  "jest": {
+    "setupFiles": [
+      "<rootDir>/tests/setup.js"
+    ]
   },
   "repository": {
     "type": "git",

@@ -1,0 +1,36 @@
+<section class="auth-card">
+  <div class="auth-intro">
+    <span class="eyebrow">GET STARTED</span>
+    <h1>Create your account</h1>
+    <p>Join the tracker to manage your internship journey in one place.</p>
+  </div>
+  <% if (errors.length) { %>
+    <ul class="form-errors" role="alert" aria-live="polite">
+      <% errors.forEach((error) => { %><li><%= error.msg %></li><% }); %>
+    </ul>
+  <% } %>
+  <form class="auth-form" method="post" action="/register">
+    <div class="form-field">
+      <label for="name">Full name</label>
+      <input id="name" name="name" type="text" autocomplete="name" value="<%= values.name || '' %>" required>
+    </div>
+    <div class="form-field">
+      <label for="email">Email address</label>
+      <input id="email" name="email" type="email" autocomplete="email" value="<%= values.email || '' %>" required>
+    </div>
+    <div class="form-field">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="password-hint">
+      <small id="password-hint">At least 8 characters, including a letter and a number.</small>
+    </div>
+    <div class="form-field">
+      <label for="role">I am registering as</label>
+      <select id="role" name="role" required>
+        <option value="student" <%= values.role === 'student' || !values.role ? 'selected' : '' %>>Student</option>
+        <option value="employer" <%= values.role === 'employer' ? 'selected' : '' %>>Employer</option>
+      </select>
+    </div>
+    <button class="button button-primary" type="submit">Create account</button>
+  </form>
+  <p class="auth-switch">Already have an account? <a href="/login">Log in</a></p>
+</section>

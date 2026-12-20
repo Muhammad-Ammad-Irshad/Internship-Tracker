@@ -4,10 +4,28 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Internship Application Tracker</title>
+    <link rel="stylesheet" href="/css/app.css">
   </head>
   <body>
-    <main>
+    <header class="site-header">
+      <a class="brand" href="/">Internship Tracker</a>
+      <% if (user) { %>
+        <span class="signed-in-as"><%= user.name %> · <%= user.role %></span>
+      <% } %>
+    </header>
+    <% if (flash.success.length) { %>
+      <div class="flash flash-success" role="status">
+        <% flash.success.forEach((message) => { %><p><%= message %></p><% }); %>
+      </div>
+    <% } %>
+    <% if (flash.error.length) { %>
+      <div class="flash flash-error" role="alert">
+        <% flash.error.forEach((message) => { %><p><%= message %></p><% }); %>
+      </div>
+    <% } %>
+    <main class="page-shell">
       <%- body %>
     </main>
+    <footer class="site-footer">A clearer path from application to opportunity.</footer>
   </body>
 </html>

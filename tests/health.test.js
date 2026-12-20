@@ -2,6 +2,10 @@ const request = require('supertest');
 const app = require('../src/app');
 const healthService = require('../src/services/healthService');
 
+afterAll(async () => {
+  await app.close();
+});
+
 describe('health service', () => {
   test('returns an ok status', async () => {
     await expect(healthService.getHealthStatus()).resolves.toEqual({ status: 'ok' });

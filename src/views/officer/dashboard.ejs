@@ -1,0 +1,7 @@
+<section class="dashboard-card">
+  <span class="eyebrow">OFFICER WORKSPACE</span>
+  <h1>Welcome, <%= user.name %></h1>
+  <p class="dashboard-copy">Your officer workspace is ready for internship and account oversight.</p>
+  <div class="role-badge"><%= user.role %> account</div>
+  <form method="post" action="/logout"><button class="button button-secondary" type="submit">Log out</button></form>
+</section>

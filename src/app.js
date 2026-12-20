@@ -2,31 +2,68 @@ require('dotenv').config({ quiet: true });
 
 const express = require('express');
 const expressLayouts = require('express-ejs-layouts');
+const flash = require('connect-flash');
 const helmet = require('helmet');
 const morgan = require('morgan');
 const path = require('path');
 const routes = require('./routes');
+const createSessionMiddleware = require('./config/session');
+const { sequelize } = require('./models');
+const { closeSessionPool } = createSessionMiddleware;
 
-const app = express();
+function createApp(options = {}) {
+  const app = express();
 
-app.set('views', path.join(__dirname, 'views'));
-app.set('view engine', 'ejs');
-app.set('layout', 'layouts/main');
-app.use(expressLayouts);
-app.use(helmet());
-app.use(morgan('dev'));
-app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
-app.use(express.static(path.join(__dirname, 'public')));
-app.use(routes);
+  app.set('views', path.join(__dirname, 'views'));
+  app.set('view engine', 'ejs');
+  app.set('layout', 'layouts/main');
+  app.use(helmet());
+  app.use(morgan('dev'));
+  app.use(createSessionMiddleware(options.sessionStore));
+  app.use(flash());
+  app.use(expressLayouts);
+  app.use(express.json());
+  app.use(express.urlencoded({ extended: false }));
+  app.use(express.static(path.join(__dirname, 'public')));
+  app.use((req, res, next) => {
+    const user = req.session.user;
+    res.locals.user = user
+      ? { id: user.id, name: user.name, role: user.role }
+      : null;
+    res.locals.flash = {
+      success: req.flash('success'),
+      error: req.flash('error')
+    };
+    next();
+  });
+  app.use(routes);
 
-app.use((req, res) => {
-  res.status(404).json({ error: 'Not found' });
-});
+  app.use((req, res) => {
+    res.status(404).render('errors/404');
+  });
 
-app.use((error, req, res, next) => {
-  console.error(error);
-  res.status(500).json({ error: 'Internal server error' });
-});
+  app.use((error, req, res, next) => {
+    if (res.headersSent) {
+      return next(error);
+    }
+    console.error(error);
+    return res.status(500).render('errors/500');
+  });
+
+  return app;
+}
+
+const app = createApp();
+app.createApp = createApp;
+let closePromise;
+app.close = function closeAppResources() {
+  if (!closePromise) {
+    closePromise = Promise.all([
+      sequelize.close(),
+      closeSessionPool()
+    ]);
+  }
+  return closePromise;
+};
 
 module.exports = app;

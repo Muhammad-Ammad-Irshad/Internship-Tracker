@@ -11,15 +11,15 @@ module.exports = (sequelize, DataTypes) => sequelize.define('StudentProfile', {
   },
   program: {
     type: DataTypes.STRING,
-    allowNull: false
+    allowNull: true
   },
   semester: {
     type: DataTypes.INTEGER,
-    allowNull: false
+    allowNull: true
   },
   cgpa: {
     type: DataTypes.DECIMAL(3, 2),
-    allowNull: false
+    allowNull: true
   },
   skills: {
     type: DataTypes.ARRAY(DataTypes.STRING),
