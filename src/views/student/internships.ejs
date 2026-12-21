@@ -1,0 +1,79 @@
+<section class="dashboard-heading">
+  <div>
+    <span class="eyebrow">OPPORTUNITIES</span>
+    <h1>Browse internships</h1>
+    <p>Find approved opportunities that match your interests and skills.</p>
+  </div>
+  <a class="button button-secondary" href="/student/profile"><i data-lucide="user-round"></i>Update profile</a>
+</section>
+
+<section class="card student-search-card">
+  <form method="get" action="/student/internships" data-internship-search>
+    <div class="student-search-controls">
+      <label class="form-field student-search-input">
+        <span>Search internships</span>
+        <input type="search" name="q" value="<%= results.filters.q %>" placeholder="Title, description, or company">
+      </label>
+      <input type="hidden" name="location" value="<%= results.filters.location %>" data-location-filter-value>
+      <input type="hidden" name="skill" value="<%= results.filters.skill %>" data-skill-filter-value>
+      <label class="form-field">
+        <span>Sort by</span>
+        <select name="sort">
+          <option value="closing" <%= results.filters.sort === 'closing' ? 'selected' : '' %>>Closing soon</option>
+          <option value="newest" <%= results.filters.sort === 'newest' ? 'selected' : '' %>>Newest</option>
+        </select>
+      </label>
+      <input type="hidden" name="page" value="<%= results.page %>" data-page-value>
+      <button class="button button-primary" type="submit"><i data-lucide="search"></i>Search</button>
+    </div>
+
+    <% if (results.locations.length) { %>
+      <div class="student-filter-group">
+        <strong>Location</strong>
+        <div class="student-filter-chips">
+          <button type="button" class="filter-chip <%= results.filters.location ? '' : 'is-active' %>" data-filter-chip="location" data-filter-value="">Any location</button>
+          <% results.locations.forEach((location) => { %>
+            <button type="button" class="filter-chip <%= results.filters.location === location ? 'is-active' : '' %>" data-filter-chip="location" data-filter-value="<%= location %>"><%= location %></button>
+          <% }); %>
+        </div>
+      </div>
+    <% } %>
+    <% if (results.skills.length) { %>
+      <div class="student-filter-group">
+        <strong>Skills</strong>
+        <div class="student-filter-chips">
+          <button type="button" class="filter-chip <%= results.filters.skill ? '' : 'is-active' %>" data-filter-chip="skill" data-filter-value="">Any skill</button>
+          <% results.skills.forEach((skill) => { %>
+            <button type="button" class="filter-chip <%= results.filters.skill === skill ? 'is-active' : '' %>" data-filter-chip="skill" data-filter-value="<%= skill %>"><%= skill %></button>
+          <% }); %>
+        </div>
+      </div>
+    <% } %>
+  </form>
+</section>
+
+<section class="student-results-section" aria-live="polite">
+  <div class="student-results-heading">
+    <h2 data-results-count><%= results.total %> opportunities</h2>
+    <span data-results-summary>Showing page <%= results.page %> of <%= results.totalPages %></span>
+  </div>
+  <div class="student-skeleton-grid" data-internship-skeleton hidden aria-hidden="true">
+    <% for (let index = 0; index < 3; index += 1) { %>
+      <div class="card student-skeleton-card"><span></span><span></span><span></span><span></span></div>
+    <% } %>
+  </div>
+  <div data-internship-results>
+    <%- include('_internship-cards', { internships: results.internships }) %>
+  </div>
+  <nav class="student-pagination" aria-label="Internship pages" data-internship-pagination>
+    <% if (results.hasPrevious) { %>
+      <a class="button button-secondary button-small" data-page-link href="?q=<%= encodeURIComponent(results.filters.q) %>&location=<%= encodeURIComponent(results.filters.location) %>&skill=<%= encodeURIComponent(results.filters.skill) %>&sort=<%= encodeURIComponent(results.filters.sort) %>&page=<%= results.page - 1 %>">Previous</a>
+    <% } %>
+    <span>Page <%= results.page %> of <%= results.totalPages %></span>
+    <% if (results.hasNext) { %>
+      <a class="button button-secondary button-small" data-page-link href="?q=<%= encodeURIComponent(results.filters.q) %>&location=<%= encodeURIComponent(results.filters.location) %>&skill=<%= encodeURIComponent(results.filters.skill) %>&sort=<%= encodeURIComponent(results.filters.sort) %>&page=<%= results.page + 1 %>">Next</a>
+    <% } %>
+  </nav>
+</section>
+
+<script src="/js/student-internships.js" defer></script>

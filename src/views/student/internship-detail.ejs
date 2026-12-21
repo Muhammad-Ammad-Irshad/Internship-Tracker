@@ -1,0 +1,49 @@
+<section class="dashboard-heading">
+  <div>
+    <span class="eyebrow"><%= internship.company.name %></span>
+    <h1><%= internship.title %></h1>
+    <p><i data-lucide="map-pin"></i><%= internship.location %></p>
+  </div>
+  <a class="button button-secondary" href="/student/internships"><i data-lucide="arrow-left"></i>Browse internships</a>
+</section>
+
+<section class="student-opportunity-layout">
+  <article class="card student-opportunity-card">
+    <div class="student-opportunity-stats">
+      <div><span>Positions</span><strong><%= internship.positions %></strong></div>
+      <div><span>Application deadline</span><strong><%= new Date(internship.closes_at).toLocaleString() %></strong></div>
+    </div>
+    <h2>About this opportunity</h2>
+    <div class="student-long-description"><%= internship.description %></div>
+    <h2>Required skills</h2>
+    <div class="tag-list">
+      <% (internship.required_skills || []).forEach((skill) => { %><span class="tag-chip"><%= skill %></span><% }); %>
+      <% if (!internship.required_skills || !internship.required_skills.length) { %><span class="card-description">No specific skills listed.</span><% } %>
+    </div>
+  </article>
+
+  <aside class="card student-company-card">
+    <span class="student-company-mark"><i data-lucide="building-2"></i></span>
+    <h2><%= internship.company.name %></h2>
+    <% if (internship.company.description) { %><p><%= internship.company.description %></p><% } %>
+    <% if (internship.company.website) { %>
+      <a href="<%= internship.company.website %>" target="_blank" rel="noopener noreferrer">Company website<i data-lucide="arrow-up-right"></i></a>
+    <% } %>
+    <hr>
+    <h3>Ready to apply?</h3>
+    <% if (canApply) { %>
+      <form method="post" action="/student/internships/<%= internship.id %>/apply" data-confirm-submit data-confirm-title="Submit application?" data-confirm-message="Your current profile and CV will be saved with this application." data-confirm-text="Submit application">
+        <button class="button button-primary button-full" type="submit"><i data-lucide="send"></i>Apply now</button>
+      </form>
+    <% } else { %>
+      <button class="button button-primary button-full" type="button" disabled>Application unavailable</button>
+      <ul class="student-apply-blockers">
+        <% applyBlockers.forEach((blocker) => { %><li><%= blocker %></li><% }); %>
+      </ul>
+      <% if (profileIncomplete || missingCv) { %>
+        <a class="button button-secondary button-full" href="/student/profile">Complete your profile</a>
+      <% } %>
+      <% if (hasApplied) { %><a class="student-track-link" href="/student/applications">Track your application</a><% } %>
+    <% } %>
+  </aside>
+</section>

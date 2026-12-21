@@ -1,0 +1,67 @@
+<section class="dashboard-heading">
+  <div>
+    <span class="eyebrow">MY APPLICATIONS</span>
+    <h1>Application tracker</h1>
+    <p>Follow every status update, interview, and next step in one place.</p>
+  </div>
+  <a class="button button-primary" href="/student/internships"><i data-lucide="search"></i>Find internships</a>
+</section>
+
+<% if (applications.length) { %>
+  <div class="student-application-list">
+    <% applications.forEach((application) => { %>
+      <article class="card student-application-card">
+        <div class="student-application-heading">
+          <div>
+            <span class="eyebrow"><%= application.internship.company.name %></span>
+            <h2><a href="/student/applications/<%= application.id %>"><%= application.internship.title %></a></h2>
+            <p>Submitted <%= application.snapshot.submitted_at ? new Date(application.snapshot.submitted_at).toLocaleDateString() : '—' %></p>
+          </div>
+          <span class="status-badge status-<%= application.status.toLowerCase().replace(/ /g, '-') %>"><span class="status-dot"></span><%= application.status %></span>
+        </div>
+
+        <% const interview = (application.interviews || []).find((item) => item.scheduled_at); %>
+        <% if (interview) { %>
+          <div class="student-interview-summary">
+            <i data-lucide="calendar-check"></i>
+            <span><strong>Interview</strong><small><%= new Date(interview.scheduled_at).toLocaleString() %> · <%= interview.location_or_link %></small></span>
+          </div>
+        <% } %>
+
+        <div class="student-application-timeline">
+          <h3>Status timeline</h3>
+          <% if (application.statusHistory.length) { %>
+            <ol class="status-history-timeline">
+              <% application.statusHistory.forEach((entry) => { %>
+                <li>
+                  <span class="status-history-marker"></span>
+                  <div>
+                    <strong><%= entry.to_status %></strong>
+                    <p><% if (entry.from_status) { %><%= entry.from_status %> &rarr; <%= entry.to_status %><% } else { %>Application submitted<% } %></p>
+                    <small><%= entry.actor ? entry.actor.name : 'System' %> · <%= new Date(entry.created_at).toLocaleString() %></small>
+                  </div>
+                </li>
+              <% }); %>
+            </ol>
+          <% } else { %><p class="card-description">No status updates yet.</p><% } %>
+        </div>
+
+        <div class="student-application-actions">
+          <a class="button button-secondary button-small" href="/student/applications/<%= application.id %>">View details</a>
+          <% if (application.canWithdraw) { %>
+            <form method="post" action="/student/applications/<%= application.id %>/withdraw" data-confirm-submit data-confirm-title="Withdraw application?" data-confirm-message="This application will be marked as withdrawn and cannot be reopened." data-confirm-text="Withdraw">
+              <button class="button button-danger button-small" type="submit">Withdraw</button>
+            </form>
+          <% } %>
+        </div>
+      </article>
+    <% }); %>
+  </div>
+<% } else { %>
+  <section class="card empty-state student-empty-state">
+    <span class="empty-state-icon"><i data-lucide="file-search-2"></i></span>
+    <h3>No applications yet</h3>
+    <p>When you apply for an internship, you can follow its status from this space.</p>
+    <a class="button button-primary" href="/student/internships">Browse internships</a>
+  </section>
+<% } %>

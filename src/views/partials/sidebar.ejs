@@ -2,9 +2,9 @@
   const roleLinks = {
     student: [
       { label: 'Dashboard', href: '/student/dashboard', icon: 'layout-dashboard' },
-      { label: 'Browse Internships', href: '#', icon: 'compass', placeholder: true },
-      { label: 'My Applications', href: '#', icon: 'files', placeholder: true },
-      { label: 'Profile', href: '#', icon: 'user-round', placeholder: true }
+      { label: 'Browse Internships', href: '/student/internships', icon: 'compass' },
+      { label: 'My Applications', href: '/student/applications', icon: 'files' },
+      { label: 'Profile', href: '/student/profile', icon: 'user-round' }
     ],
     employer: [
       { label: 'Dashboard', href: '/employer/dashboard', icon: 'layout-dashboard' },
@@ -34,7 +34,7 @@
     <span class="sidebar-section-label">MENU</span>
     <nav class="sidebar-nav" aria-label="Main navigation">
       <% sidebarLinks.forEach((link) => { %>
-        <% const active = currentPath === link.href || (['officer', 'employer'].includes(user.role) && !link.href.endsWith('/dashboard') && currentPath.startsWith(link.href)); %>
+        <% const active = currentPath === link.href || (['officer', 'employer', 'student'].includes(user.role) && !link.href.endsWith('/dashboard') && currentPath.startsWith(link.href)); %>
         <a class="nav-link <%= active ? 'is-active' : '' %>" href="<%= link.href %>" <%= active ? 'aria-current="page"' : '' %> <%= link.placeholder ? 'data-placeholder-navigation' : '' %>>
           <i data-lucide="<%= link.icon %>"></i>
           <span><%= link.label %></span>

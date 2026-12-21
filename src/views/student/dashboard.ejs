@@ -4,62 +4,92 @@
     <h1>Welcome back, <%= user.name %></h1>
     <p>Keep your internship search organized and moving forward.</p>
   </div>
-  <a class="button button-primary" href="#" data-placeholder-navigation><i data-lucide="search"></i>Browse internships</a>
+  <a class="button button-primary" href="/student/internships"><i data-lucide="search"></i>Browse internships</a>
 </section>
 
-<section class="dashboard-grid stat-grid" aria-label="Student statistics">
+<section class="dashboard-grid stat-grid stat-grid-five" aria-label="Student statistics">
   <article class="stat-card">
-    <div class="stat-card-top"><span class="stat-card-label">Applications</span><span class="stat-card-icon"><i data-lucide="files"></i></span></div>
-    <strong class="stat-card-value">0</strong><small class="stat-card-caption">Applications submitted</small>
+    <div class="stat-card-top"><span class="stat-card-label">Total applications</span><span class="stat-card-icon"><i data-lucide="files"></i></span></div>
+    <strong class="stat-card-value"><%= dashboardData.totalApplications %></strong><small class="stat-card-caption">Applications submitted</small>
   </article>
   <article class="stat-card">
-    <div class="stat-card-top"><span class="stat-card-label">In review</span><span class="stat-card-icon teal"><i data-lucide="scan-search"></i></span></div>
-    <strong class="stat-card-value">0</strong><small class="stat-card-caption">Waiting for an update</small>
+    <div class="stat-card-top"><span class="stat-card-label">Active</span><span class="stat-card-icon teal"><i data-lucide="scan-search"></i></span></div>
+    <strong class="stat-card-value"><%= dashboardData.activeApplications %></strong><small class="stat-card-caption">Moving through review</small>
+  </article>
+  <article class="stat-card">
+    <div class="stat-card-top"><span class="stat-card-label">Shortlisted</span><span class="stat-card-icon amber"><i data-lucide="user-round-check"></i></span></div>
+    <strong class="stat-card-value"><%= dashboardData.shortlisted %></strong><small class="stat-card-caption">Selected for next steps</small>
   </article>
   <article class="stat-card">
     <div class="stat-card-top"><span class="stat-card-label">Interviews</span><span class="stat-card-icon amber"><i data-lucide="calendar-check"></i></span></div>
-    <strong class="stat-card-value">0</strong><small class="stat-card-caption">Upcoming conversations</small>
+    <strong class="stat-card-value"><%= dashboardData.interviews %></strong><small class="stat-card-caption">Scheduled applications</small>
   </article>
   <article class="stat-card">
-    <div class="stat-card-top"><span class="stat-card-label">Saved roles</span><span class="stat-card-icon green"><i data-lucide="bookmark"></i></span></div>
-    <strong class="stat-card-value">0</strong><small class="stat-card-caption">Opportunities to revisit</small>
+    <div class="stat-card-top"><span class="stat-card-label">Selected</span><span class="stat-card-icon green"><i data-lucide="badge-check"></i></span></div>
+    <strong class="stat-card-value"><%= dashboardData.selected %></strong><small class="stat-card-caption">Successful applications</small>
   </article>
 </section>
 
-<section class="dashboard-grid dashboard-lower-grid">
-  <article class="card welcome-card">
-    <i class="welcome-icon" data-lucide="move-up-right"></i>
-    <span class="eyebrow eyebrow-on-gradient">YOUR NEXT STEP</span>
-    <h2>Find a role that fits your ambition.</h2>
-    <p>Explore internships, save the ones you like, and keep every application in one clear view.</p>
-    <a class="button" href="#" data-placeholder-navigation>Explore opportunities <i data-lucide="arrow-right"></i></a>
-  </article>
-  <article class="card">
+<section class="student-dashboard-grid">
+  <article class="card student-dashboard-chart">
     <div class="card-header">
-      <div><h2 class="card-title">Application overview</h2><p class="card-description">Your progress at a glance</p></div>
-      <i data-lucide="chart-no-axes-column-increasing"></i>
+      <div><h2 class="card-title">Applications by status</h2><p class="card-description">Your progress across all applications</p></div>
+      <a href="/student/applications">View applications</a>
     </div>
-    <div class="role-detail">
-      <span class="role-detail-icon"><i data-lucide="send"></i></span>
-      <span class="role-detail-copy"><strong>Submitted</strong><small>Applications sent to employers</small></span>
-      <strong>0</strong>
+    <% if (dashboardData.totalApplications) { %>
+      <div class="student-chart-canvas"><canvas data-student-status-chart aria-label="Applications by status"></canvas></div>
+    <% } else { %>
+      <div class="empty-state student-empty-state">
+        <span class="empty-state-icon"><i data-lucide="chart-no-axes-column-increasing"></i></span>
+        <h3>No applications yet</h3>
+        <p>Apply to internships to see your progress here.</p>
+        <a class="button button-primary" href="/student/internships">Browse internships</a>
+      </div>
+    <% } %>
+  </article>
+
+  <article class="card student-activity-card">
+    <div class="card-header">
+      <div><h2 class="card-title">Upcoming interviews</h2><p class="card-description">Your next scheduled conversations</p></div>
     </div>
-    <div class="role-detail">
-      <span class="role-detail-icon"><i data-lucide="calendar-days"></i></span>
-      <span class="role-detail-copy"><strong>Next interview</strong><small>Your upcoming interviews</small></span>
-      <strong>—</strong>
-    </div>
+    <% if (dashboardData.upcomingInterviews.length) { %>
+      <div class="student-list">
+        <% dashboardData.upcomingInterviews.forEach((interview) => { %>
+          <a class="student-list-row" href="/student/applications/<%= interview.application.id %>">
+            <span class="student-list-icon"><i data-lucide="calendar-days"></i></span>
+            <span class="student-list-copy">
+              <strong><%= interview.application.internship.title %></strong>
+              <small><%= new Date(interview.scheduled_at).toLocaleString() %> · <%= interview.location_or_link %></small>
+            </span>
+            <i data-lucide="arrow-up-right"></i>
+          </a>
+        <% }); %>
+      </div>
+    <% } else { %>
+      <div class="empty-state student-empty-state"><h3>No upcoming interviews</h3><p>Scheduled interviews will appear here.</p></div>
+    <% } %>
   </article>
 </section>
 
-<section class="card dashboard-activity-card">
+<section class="card student-closing-card">
   <div class="card-header">
-    <div><h2 class="card-title">Recent applications</h2><p class="card-description">Keep track of your latest activity</p></div>
-    <a href="#" data-placeholder-navigation>View all</a>
+    <div><h2 class="card-title">Closing soon</h2><p class="card-description">Approved opportunities with approaching deadlines</p></div>
+    <a href="/student/internships">Browse all</a>
   </div>
-  <div class="empty-state">
-    <span class="empty-state-icon"><i data-lucide="file-search-2"></i></span>
-    <h3>Your applications will show up here</h3>
-    <p>When you apply for an internship, you can follow its status from this space.</p>
-  </div>
+  <% if (dashboardData.closingSoon.length) { %>
+    <div class="student-closing-list">
+      <% dashboardData.closingSoon.forEach((internship) => { %>
+        <a class="student-closing-row" href="/student/internships/<%= internship.id %>">
+          <span><strong><%= internship.title %></strong><small><%= internship.company.name %> · <%= internship.location %></small></span>
+          <span class="closing-date"><%= new Date(internship.closes_at).toLocaleDateString() %></span>
+        </a>
+      <% }); %>
+    </div>
+  <% } else { %>
+    <div class="empty-state student-empty-state"><h3>No open deadlines</h3><p>New opportunities will appear here when available.</p></div>
+  <% } %>
 </section>
+
+<script type="application/json" id="student-chart-data"><%- chartDataJson %></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+<script src="/js/student-dashboard.js" defer></script>

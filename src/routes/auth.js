@@ -1,8 +1,7 @@
 const express = require('express');
 const { body } = require('express-validator');
 const authController = require('../controllers/authController');
-const dashboardController = require('../controllers/dashboardController');
-const { redirectIfLoggedIn, requireAuth, requireRole } = require('../middleware/auth');
+const { redirectIfLoggedIn, requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -29,6 +28,5 @@ router.post('/login', redirectIfLoggedIn, loginValidation, authController.login)
 router.post('/logout', requireAuth, authController.logout);
 
 router.get('/', authController.redirectByRole);
-router.get('/student/dashboard', requireAuth, requireRole('student'), dashboardController.showStudentDashboard);
 
 module.exports = router;

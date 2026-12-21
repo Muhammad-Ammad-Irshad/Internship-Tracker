@@ -1,0 +1,69 @@
+<section class="dashboard-heading">
+  <div>
+    <span class="eyebrow">STUDENT PROFILE</span>
+    <h1>Your profile</h1>
+    <p>Keep your details and CV ready for internship applications.</p>
+  </div>
+</section>
+<script src="/js/student-profile.js" defer></script>
+
+<section class="card student-profile-progress">
+  <div class="student-progress-heading">
+    <div><h2 class="card-title">Profile completeness</h2><p class="card-description"><%= completion.completed %> of <%= completion.total %> profile sections completed</p></div>
+    <strong><%= completion.percent %>%</strong>
+  </div>
+  <progress max="100" value="<%= completion.percent %>" aria-label="Profile completeness"><%= completion.percent %>%</progress>
+</section>
+
+<section class="card student-profile-card">
+  <div class="card-header">
+    <div><h2 class="card-title">Education and contact</h2><p class="card-description">Your profile details are saved to your application snapshot when you apply.</p></div>
+  </div>
+  <form method="post" action="/student/profile" enctype="multipart/form-data" class="form-grid" data-validate-form>
+    <div class="student-profile-grid">
+      <label class="form-field">
+        <span>Program</span>
+        <input type="text" name="program" maxlength="150" value="<%= profile.program || '' %>" placeholder="Computer Science">
+      </label>
+      <label class="form-field">
+        <span>Semester</span>
+        <input type="number" name="semester" min="1" max="30" step="1" value="<%= profile.semester || '' %>" placeholder="6">
+      </label>
+      <label class="form-field">
+        <span>CGPA</span>
+        <input type="number" name="cgpa" min="0" max="4" step="0.01" value="<%= profile.cgpa === null ? '' : profile.cgpa %>" placeholder="3.50">
+      </label>
+      <label class="form-field">
+        <span>Phone</span>
+        <input type="tel" name="phone" maxlength="40" value="<%= profile.phone || '' %>" placeholder="+1 555 0100">
+      </label>
+      <label class="form-field student-profile-skills">
+        <span>Skills</span>
+        <input type="text" name="skills" maxlength="2000" value="<%= (profile.skills || []).join(', ') %>" placeholder="JavaScript, SQL, Communication">
+        <small class="field-hint">Separate each skill with a comma.</small>
+      </label>
+    </div>
+
+    <div class="student-cv-section">
+      <div>
+        <h3>Resume / CV</h3>
+        <p class="card-description">PDF only, up to 2 MB. Replacing the CV removes the previous uploaded file.</p>
+      </div>
+      <% if (profile.cv_path) { %>
+        <a class="button button-secondary button-small" href="/student/profile/cv"><i data-lucide="download"></i><%= profile.cv_original_name || 'Download current CV' %></a>
+      <% } else { %>
+        <span class="status-badge status-pending"><span class="status-dot"></span>No CV uploaded</span>
+      <% } %>
+      <label class="cv-dropzone" data-cv-dropzone>
+        <input type="file" name="cv" accept=".pdf,application/pdf" data-cv-input>
+        <span class="cv-dropzone-icon"><i data-lucide="upload-cloud"></i></span>
+        <strong data-cv-filename>Drop your PDF here or browse files</strong>
+        <small>Maximum file size: 2 MB</small>
+      </label>
+    </div>
+
+    <div class="employer-form-actions">
+      <button class="button button-primary" type="submit"><i data-lucide="save"></i>Save profile</button>
+    </div>
+  </form>
+</section>
