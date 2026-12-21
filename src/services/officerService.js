@@ -10,6 +10,7 @@ const {
 } = require('../models');
 const { ConflictError, ForbiddenError, NotFoundError, ValidationError } = require('../errors/AppError');
 const { STATUSES } = require('./statusTransitions');
+const notificationSocket = require('../sockets/notificationSocket');
 
 const USER_ROLES = ['student', 'employer', 'officer'];
 const USERS_PER_PAGE = 10;
@@ -27,11 +28,20 @@ function assertPendingApproval(status, label) {
 }
 
 async function createEmployerNotification(transaction, userId, message, link) {
-  await Notification.create({
+  const notification = await Notification.create({
     user_id: userId,
     message,
     link
   }, { transaction });
+  transaction.afterCommit(() => {
+    notificationSocket.notifyUser(userId, {
+      id: notification.id,
+      message: notification.message,
+      link: notification.link,
+      createdAt: notification.created_at,
+      isRead: notification.is_read
+    });
+  });
 }
 
 /**

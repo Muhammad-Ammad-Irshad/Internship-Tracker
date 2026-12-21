@@ -11,10 +11,23 @@
     </div>
   </div>
   <div class="topbar-actions">
-    <button class="icon-button notification-button" type="button" aria-label="Notifications, 2 unread">
-      <i data-lucide="bell"></i>
-      <span class="notification-count" aria-hidden="true">2</span>
-    </button>
+    <% if (user) { %>
+      <div class="notification-menu" data-notification-menu>
+        <button class="icon-button notification-button" type="button" data-notification-toggle aria-expanded="false" aria-label="Notifications, <%= unreadNotificationCount %> unread">
+          <i data-lucide="bell"></i>
+          <span class="notification-count" data-notification-count data-unread-count="<%= unreadNotificationCount %>" aria-hidden="true" <%= unreadNotificationCount ? '' : 'hidden' %>><%= unreadNotificationCount > 99 ? '99+' : unreadNotificationCount %></span>
+        </button>
+        <section class="notification-dropdown" data-notification-dropdown aria-label="Notifications" hidden>
+          <div class="notification-dropdown-header">
+            <strong>Notifications</strong>
+            <button type="button" class="notification-read-all" data-notifications-read-all>Mark all as read</button>
+          </div>
+          <div class="notification-list" data-notification-list>
+            <p class="notification-loading">Loading notifications…</p>
+          </div>
+        </section>
+      </div>
+    <% } %>
     <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="Toggle dark mode" title="Toggle dark mode">
       <i class="theme-icon-light" data-lucide="moon"></i>
       <i class="theme-icon-dark" data-lucide="sun"></i>

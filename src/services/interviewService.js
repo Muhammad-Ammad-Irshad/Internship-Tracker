@@ -3,10 +3,12 @@ const {
   Company,
   Interview,
   Internship,
+  Notification,
   sequelize
 } = require('../models');
 const { ForbiddenError, NotFoundError, ValidationError } = require('../errors/AppError');
 const applicationService = require('./applicationService');
+const notificationSocket = require('../sockets/notificationSocket');
 
 function assertId(id, label) {
   if (!Number.isInteger(id) || id < 1) {
@@ -47,7 +49,7 @@ async function scheduleInterview(employerId, applicationId, scheduledAt, locatio
     throw new ValidationError('Interview notes must be 5000 characters or fewer.');
   }
 
-  return sequelize.transaction(async (transaction) => {
+  const result = await sequelize.transaction(async (transaction) => {
     const application = await Application.findByPk(applicationId, {
       include: [{
         model: Internship,
@@ -106,8 +108,38 @@ async function scheduleInterview(employerId, applicationId, scheduledAt, locatio
       );
     }
 
-    return savedInterview;
+    let notificationEvent = null;
+    if (application.status === 'Interview Scheduled') {
+      const notification = await Notification.create({
+        user_id: application.student_id,
+        message: `Interview rescheduled for ${application.internship.title}.`,
+        link: `/student/applications/${application.id}`,
+        created_at: new Date()
+      }, { transaction });
+      notificationEvent = {
+        recipientId: application.student_id,
+        notification,
+        internshipTitle: application.internship.title
+      };
+    }
+
+    return { interview: savedInterview, notificationEvent };
   });
+
+  if (result.notificationEvent) {
+    const { notification, recipientId, internshipTitle } = result.notificationEvent;
+    notificationSocket.notifyUser(recipientId, {
+      id: notification.id,
+      message: notification.message,
+      internshipTitle,
+      status: 'Interview Scheduled',
+      scheduledAt: result.interview.scheduled_at,
+      link: notification.link,
+      createdAt: notification.created_at,
+      isRead: notification.is_read
+    });
+  }
+  return result.interview;
 }
 
 module.exports = { scheduleInterview };

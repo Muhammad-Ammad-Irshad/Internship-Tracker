@@ -7,6 +7,7 @@ const {
   Application,
   Company,
   Internship,
+  Notification,
   sequelize,
   StatusHistory,
   StudentProfile,
@@ -161,7 +162,7 @@ afterAll(async () => {
 
 describe('applicationService.submitApplication', () => {
   test('creates an application, profile snapshot, copied CV, and initial history', async () => {
-    const { internship, student } = await createScenario();
+    const { employer, internship, student } = await createScenario();
 
     const application = await applicationService.submitApplication(
       student.user.id,
@@ -187,6 +188,12 @@ describe('applicationService.submitApplication', () => {
       from_status: null,
       to_status: 'Submitted',
       actor_id: student.user.id
+    });
+    await expect(Notification.findOne({
+      where: { user_id: employer.id }
+    })).resolves.toMatchObject({
+      message: `New application received for ${internship.title}.`,
+      link: `/employer/applications/${application.id}`
     });
   });
 
@@ -244,6 +251,29 @@ describe('applicationService.submitApplication', () => {
 });
 
 describe('applicationService.changeStatus', () => {
+  test('creates a student notification row when a status change commits', async () => {
+    const { employer, internship, student } = await createScenario();
+    const application = await applicationService.submitApplication(
+      student.user.id,
+      internship.id
+    );
+
+    await applicationService.changeStatus(
+      { id: employer.id, role: 'employer' },
+      application.id,
+      'Under Review'
+    );
+
+    await expect(Notification.findOne({
+      where: {
+        user_id: student.user.id,
+        message: 'Your application status has been updated to Under Review.'
+      }
+    })).resolves.toMatchObject({
+      link: `/student/applications/${application.id}`
+    });
+  });
+
   test('forbids a different employer from changing the application status', async () => {
     const { internship, student } = await createScenario();
     const application = await applicationService.submitApplication(
@@ -279,7 +309,7 @@ describe('applicationService.changeStatus', () => {
   });
 
   test('allows students to withdraw their own application but not change other statuses or withdraw another application', async () => {
-    const { internship, student } = await createScenario();
+    const { employer, internship, student } = await createScenario();
     const application = await applicationService.submitApplication(
       student.user.id,
       internship.id
@@ -298,6 +328,9 @@ describe('applicationService.changeStatus', () => {
       'Withdrawn'
     );
     expect(withdrawnApplication.status).toBe('Withdrawn');
+    await expect(Notification.count({
+      where: { user_id: employer.id }
+    })).resolves.toBe(2);
 
     await expect(applicationService.changeStatus(
       { id: otherStudent.user.id, role: 'student' },

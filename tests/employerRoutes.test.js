@@ -249,6 +249,6 @@ describe('employer routes', () => {
     expect(rescheduledInterview.location_or_link).toBe('Office, Room 4');
     await expect(StatusHistory.count({ where: { application_id: application.id } }))
       .resolves.toBe(1);
-    await expect(Notification.count({ where: { user_id: student.id } })).resolves.toBe(1);
+    await expect(Notification.count({ where: { user_id: student.id } })).resolves.toBe(2);
   });
 });

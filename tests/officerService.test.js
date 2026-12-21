@@ -38,7 +38,10 @@ const {
 } = require('../src/errors/AppError');
 const officerService = require('../src/services/officerService');
 
-const transaction = { LOCK: { UPDATE: 'UPDATE' } };
+const transaction = {
+  LOCK: { UPDATE: 'UPDATE' },
+  afterCommit: jest.fn((callback) => callback())
+};
 
 function createRecord(values) {
   return {

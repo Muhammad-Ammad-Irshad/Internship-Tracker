@@ -12,6 +12,7 @@ const {
 } = require('../models');
 const { ConflictError, ForbiddenError, NotFoundError, ValidationError } = require('../errors/AppError');
 const { isValidTransition } = require('./statusTransitions');
+const notificationSocket = require('../sockets/notificationSocket');
 
 const projectRoot = path.resolve(__dirname, '..', '..');
 const uploadsRoot = path.join(projectRoot, 'uploads');
@@ -28,9 +29,11 @@ const uploadsRoot = path.join(projectRoot, 'uploads');
  */
 async function submitApplication(studentId, internshipId) {
   let copiedSnapshotFile;
+  let employerNotification;
+  let application;
 
   try {
-    return await sequelize.transaction(async (transaction) => {
+    application = await sequelize.transaction(async (transaction) => {
       const internship = await Internship.findByPk(internshipId, {
         include: [{
           model: Company,
@@ -129,6 +132,17 @@ async function submitApplication(studentId, internshipId) {
         actor_id: studentId,
         created_at: submittedAt
       }, { transaction });
+      const notification = await Notification.create({
+        user_id: internship.company.user_id,
+        message: `New application received for ${internship.title}.`,
+        link: `/employer/applications/${application.id}`,
+        created_at: submittedAt
+      }, { transaction });
+      employerNotification = {
+        recipientId: internship.company.user_id,
+        internshipTitle: internship.title,
+        notification
+      };
 
       return application;
     });
@@ -148,6 +162,20 @@ async function submitApplication(studentId, internshipId) {
     }
     throw error;
   }
+
+  if (employerNotification) {
+    const { notification, recipientId, internshipTitle } = employerNotification;
+    notificationSocket.notifyUser(recipientId, {
+      id: notification.id,
+      message: notification.message,
+      internshipTitle,
+      status: 'Submitted',
+      link: notification.link,
+      createdAt: notification.created_at,
+      isRead: notification.is_read
+    });
+  }
+  return application;
 }
 
 /**
@@ -164,6 +192,7 @@ async function submitApplication(studentId, internshipId) {
  * @throws {ConflictError} If the internship has no remaining selection capacity.
  */
 async function changeStatus(actor, applicationId, newStatus, { transaction: existingTransaction } = {}) {
+  const notifications = [];
   const updateApplication = async (transaction) => {
     const currentApplication = await Application.findByPk(applicationId, {
       include: [{
@@ -233,12 +262,48 @@ async function changeStatus(actor, applicationId, newStatus, { transaction: exis
       actor_id: actor.id,
       created_at: changedAt
     }, { transaction });
-    await Notification.create({
+    const statusMessage = newStatus === 'Interview Scheduled'
+      ? `An interview has been scheduled for ${currentApplication.internship.title}.`
+      : `Your application status has been updated to ${newStatus}.`;
+    const statusNotification = await Notification.create({
       user_id: currentApplication.student_id,
-      message: `Your application status has been updated to ${newStatus}.`,
+      message: statusMessage,
       link: `/student/applications/${currentApplication.id}`,
       created_at: changedAt
     }, { transaction });
+    notifications.push({
+      userId: currentApplication.student_id,
+      payload: {
+        id: statusNotification.id,
+        message: statusNotification.message,
+        internshipTitle: currentApplication.internship.title,
+        status: newStatus,
+        link: statusNotification.link,
+        createdAt: statusNotification.created_at,
+        isRead: statusNotification.is_read
+      }
+    });
+
+    if (newStatus === 'Withdrawn' && isOwnerStudent) {
+      const employerNotification = await Notification.create({
+        user_id: currentApplication.internship.company.user_id,
+        message: `A student withdrew their application for ${currentApplication.internship.title}.`,
+        link: `/employer/applications/${currentApplication.id}`,
+        created_at: changedAt
+      }, { transaction });
+      notifications.push({
+        userId: employerNotification.user_id,
+        payload: {
+          id: employerNotification.id,
+          message: employerNotification.message,
+          internshipTitle: currentApplication.internship.title,
+          status: newStatus,
+          link: employerNotification.link,
+          createdAt: employerNotification.created_at,
+          isRead: employerNotification.is_read
+        }
+      });
+    }
 
     return currentApplication;
   };
@@ -246,15 +311,19 @@ async function changeStatus(actor, applicationId, newStatus, { transaction: exis
   let application;
   if (existingTransaction) {
     application = await updateApplication(existingTransaction);
-    existingTransaction.afterCommit(() => notifyStatusChange(application));
+    existingTransaction.afterCommit(() => notifyStatusChange(notifications));
   } else {
     application = await sequelize.transaction(updateApplication);
-    await notifyStatusChange(application);
+    notifyStatusChange(notifications);
   }
   return application;
 }
 
-async function notifyStatusChange() {}
+function notifyStatusChange(notifications) {
+  notifications.forEach(({ userId, payload }) => {
+    notificationSocket.notifyUser(userId, payload);
+  });
+}
 
 /**
  * Get an application's status history in chronological order.
