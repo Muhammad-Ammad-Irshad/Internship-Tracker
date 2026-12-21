@@ -14,9 +14,9 @@
     ],
     officer: [
       { label: 'Dashboard', href: '/officer/dashboard', icon: 'layout-dashboard' },
-      { label: 'Approvals', href: '#', icon: 'clipboard-check', placeholder: true },
-      { label: 'Users', href: '#', icon: 'users-round', placeholder: true },
-      { label: 'Reports', href: '#', icon: 'chart-no-axes-column-increasing', placeholder: true }
+      { label: 'Approvals', href: '/officer/approvals', icon: 'clipboard-check' },
+      { label: 'Users', href: '/officer/users', icon: 'users-round' },
+      { label: 'Reports', href: '/officer/reports', icon: 'chart-no-axes-column-increasing' }
     ]
   };
   const sidebarLinks = user ? roleLinks[user.role] || [] : [];
@@ -35,7 +35,7 @@
     <span class="sidebar-section-label">MENU</span>
     <nav class="sidebar-nav" aria-label="Main navigation">
       <% sidebarLinks.forEach((link) => { %>
-        <% const active = currentPath === link.href; %>
+        <% const active = currentPath === link.href || (user.role === 'officer' && link.href !== '/officer/dashboard' && currentPath.startsWith(link.href)); %>
         <a class="nav-link <%= active ? 'is-active' : '' %>" href="<%= link.href %>" <%= active ? 'aria-current="page"' : '' %> <%= link.placeholder ? 'data-placeholder-navigation' : '' %>>
           <i data-lucide="<%= link.icon %>"></i>
           <span><%= link.label %></span>

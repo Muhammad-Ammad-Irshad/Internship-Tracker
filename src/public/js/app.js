@@ -110,14 +110,23 @@
     const message = modal.querySelector('[data-modal-message]');
     const confirmButton = modal.querySelector('[data-modal-confirm]');
     const cancelButtons = modal.querySelectorAll('[data-modal-cancel]');
+    const reasonField = modal.querySelector('[data-modal-reason-field]');
+    const reasonLabel = modal.querySelector('[data-modal-reason-label]');
+    const reasonInput = modal.querySelector('[data-modal-reason]');
     const previousFocus = document.activeElement;
     const settings = options || {};
+    const requireReason = settings.requireReason === true;
 
     title.textContent = settings.title || 'Confirm action';
     message.textContent = settings.message || 'Are you sure you want to continue?';
     confirmButton.textContent = settings.confirmText || 'Confirm';
+    reasonField.hidden = !requireReason;
+    reasonLabel.textContent = settings.reasonLabel || 'Reason';
+    reasonInput.value = '';
+    reasonInput.required = requireReason;
+    reasonInput.setCustomValidity('');
     modal.hidden = false;
-    confirmButton.focus();
+    (requireReason ? reasonInput : confirmButton).focus();
 
     return new Promise((resolve, reject) => {
       let finished = false;
@@ -131,8 +140,12 @@
         modal.removeEventListener('click', onBackdropClick);
         document.removeEventListener('keydown', onKeydown);
         confirmButton.removeEventListener('click', onConfirm);
+        reasonInput.removeEventListener('input', onReasonInput);
         cancelButtons.forEach((button) => button.removeEventListener('click', onCancel));
         activeModalCleanup = null;
+        reasonInput.required = false;
+        reasonInput.setCustomValidity('');
+        reasonField.hidden = true;
         if (previousFocus && typeof previousFocus.focus === 'function') {
           previousFocus.focus();
         }
@@ -143,7 +156,7 @@
 
         try {
           const result = typeof settings.onConfirm === 'function'
-            ? settings.onConfirm()
+            ? settings.onConfirm(requireReason ? reasonInput.value.trim() : undefined)
             : undefined;
           Promise.resolve(result).then(() => resolve(true), reject);
         } catch (error) {
@@ -152,7 +165,16 @@
       }
 
       function onConfirm() {
+        if (requireReason && !reasonInput.value.trim()) {
+          reasonInput.setCustomValidity('Provide a reason before continuing.');
+          reasonInput.reportValidity();
+          return;
+        }
         finish(true);
+      }
+
+      function onReasonInput() {
+        reasonInput.setCustomValidity('');
       }
 
       function onCancel() {
@@ -173,9 +195,32 @@
 
       activeModalCleanup = finish;
       confirmButton.addEventListener('click', onConfirm);
+      reasonInput.addEventListener('input', onReasonInput);
       cancelButtons.forEach((button) => button.addEventListener('click', onCancel));
       modal.addEventListener('click', onBackdropClick);
       document.addEventListener('keydown', onKeydown);
+    });
+  }
+
+  function initializeConfirmationForms() {
+    document.querySelectorAll('form[data-confirm-submit]').forEach((form) => {
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const reasonValue = form.querySelector('[data-confirm-reason-value]');
+        openConfirmModal({
+          title: form.dataset.confirmTitle,
+          message: form.dataset.confirmMessage,
+          confirmText: form.dataset.confirmText,
+          requireReason: form.dataset.confirmReason === 'true',
+          reasonLabel: form.dataset.confirmReasonLabel,
+          onConfirm(reason) {
+            if (reasonValue) {
+              reasonValue.value = reason || '';
+            }
+            form.submit();
+          }
+        }).catch(() => showToast('error', 'The action could not be submitted. Please try again.'));
+      });
     });
   }
 
@@ -302,6 +347,7 @@
   initializeTheme();
   initializeSidebar();
   initializePlaceholderNavigation();
+  initializeConfirmationForms();
   initializeFlashToasts();
   initializeFormValidation();
   initializePasswordToggles();

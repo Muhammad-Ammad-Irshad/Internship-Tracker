@@ -31,6 +31,5 @@ router.post('/logout', requireAuth, authController.logout);
 router.get('/', authController.redirectByRole);
 router.get('/student/dashboard', requireAuth, requireRole('student'), dashboardController.showStudentDashboard);
 router.get('/employer/dashboard', requireAuth, requireRole('employer'), dashboardController.showEmployerDashboard);
-router.get('/officer/dashboard', requireAuth, requireRole('officer'), dashboardController.showOfficerDashboard);
 
 module.exports = router;

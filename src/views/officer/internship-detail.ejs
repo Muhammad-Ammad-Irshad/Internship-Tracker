@@ -1,0 +1,64 @@
+<section class="dashboard-heading">
+  <div>
+    <span class="eyebrow">POSTING REVIEW</span>
+    <h1><%= internship.title %></h1>
+    <p>Review the posting details and its company before taking action.</p>
+  </div>
+  <a class="button button-secondary" href="/officer/approvals?tab=internships"><i data-lucide="arrow-left"></i>Back to approvals</a>
+</section>
+
+<section class="officer-detail-grid">
+  <article class="card officer-detail-card">
+    <span class="eyebrow">INTERNSHIP DETAILS</span>
+    <h2 class="card-title"><%= internship.title %></h2>
+    <p class="officer-description"><%= internship.description %></p>
+    <dl class="officer-detail-list">
+      <div><dt>Positions</dt><dd><%= internship.positions %></dd></div>
+      <div><dt>Closing date</dt><dd><%= new Date(internship.closes_at).toLocaleString() %></dd></div>
+      <div><dt>Location</dt><dd><%= internship.location %></dd></div>
+      <div><dt>Approval status</dt><dd><span class="status-badge status-<%= internship.approval_status %>"><span class="status-dot"></span><%= internship.approval_status %></span></dd></div>
+    </dl>
+    <h3 class="officer-detail-heading">Required skills</h3>
+    <% if (internship.required_skills && internship.required_skills.length) { %>
+      <ul class="officer-skill-list">
+        <% internship.required_skills.forEach((skill) => { %><li><%= skill %></li><% }); %>
+      </ul>
+    <% } else { %>
+      <p class="card-description">No specific skills listed.</p>
+    <% } %>
+  </article>
+
+  <aside class="card officer-company-card">
+    <span class="eyebrow">COMPANY</span>
+    <h2 class="card-title"><%= internship.company ? internship.company.name : 'Company unavailable' %></h2>
+    <% if (internship.company) { %>
+      <p class="officer-description"><%= internship.company.description || 'No company description provided.' %></p>
+      <dl class="officer-detail-list">
+        <div><dt>Approval status</dt><dd><%= internship.company.approval_status %></dd></div>
+        <% if (internship.company.user) { %>
+          <div><dt>Employer</dt><dd><%= internship.company.user.name %></dd></div>
+          <div><dt>Email</dt><dd><%= internship.company.user.email %></dd></div>
+        <% } %>
+        <% if (internship.company.website && /^https?:\/\//i.test(internship.company.website)) { %>
+          <div><dt>Website</dt><dd><a href="<%= internship.company.website %>" target="_blank" rel="noopener noreferrer"><%= internship.company.website %></a></dd></div>
+        <% } %>
+      </dl>
+    <% } %>
+    <div class="officer-detail-actions">
+      <% if (internship.approval_status === 'pending') { %>
+        <% if (internship.company && internship.company.approval_status === 'approved') { %>
+          <form method="post" action="/officer/internships/<%= internship.id %>/approve" data-confirm-submit data-confirm-title="Approve posting?" data-confirm-message="This posting will become visible to students." data-confirm-text="Approve">
+            <button class="button button-primary" type="submit">Approve posting</button>
+          </form>
+        <% } else { %>
+          <button class="button button-secondary" type="button" disabled title="Approve the company first">Approve posting</button>
+          <p class="field-hint">The company must be approved before this posting can be approved.</p>
+        <% } %>
+        <form method="post" action="/officer/internships/<%= internship.id %>/reject" data-confirm-submit data-confirm-reason="true" data-confirm-title="Reject posting?" data-confirm-message="Provide a reason for rejecting this posting." data-confirm-text="Reject">
+          <input type="hidden" name="reason" data-confirm-reason-value>
+          <button class="button button-danger" type="submit">Reject posting</button>
+        </form>
+      <% } %>
+    </div>
+  </aside>
+</section>

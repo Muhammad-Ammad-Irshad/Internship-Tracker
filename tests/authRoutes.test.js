@@ -81,7 +81,15 @@ describe('authentication routes', () => {
       .send({ email: 'student@example.com', password: 'valid123' })
       .expect(302)
       .expect('Location', '/');
-    await agent.get('/officer/dashboard').expect(403).expect(/Access denied/);
+    for (const path of [
+      '/officer/dashboard',
+      '/officer/approvals',
+      '/officer/users',
+      '/officer/reports',
+      '/officer/reports/data'
+    ]) {
+      await agent.get(path).expect(403).expect(/Access denied/);
+    }
   });
 
   test('uses the status and message from an AppError', async () => {

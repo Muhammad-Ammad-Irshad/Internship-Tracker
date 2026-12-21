@@ -21,7 +21,7 @@ function createApp(options = {}) {
   app.use(helmet({
     contentSecurityPolicy: {
       directives: {
-        scriptSrc: ["'self'", 'https://unpkg.com'],
+        scriptSrc: ["'self'", 'https://unpkg.com', 'https://cdn.jsdelivr.net'],
         styleSrc: ["'self'", 'https://fonts.googleapis.com'],
         fontSrc: ["'self'", 'https://fonts.gstatic.com']
       }

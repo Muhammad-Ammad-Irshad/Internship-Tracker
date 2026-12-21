@@ -2,64 +2,57 @@
   <div>
     <span class="eyebrow">OFFICER OVERVIEW</span>
     <h1>Welcome back, <%= user.name %></h1>
-    <p>Keep internship operations on track across the university community.</p>
+    <p>Review applications activity and manage the internship community.</p>
   </div>
-  <a class="button button-secondary" href="#" data-placeholder-navigation><i data-lucide="download"></i>Export report</a>
+  <a class="button button-secondary" href="/officer/reports"><i data-lucide="chart-no-axes-column-increasing"></i>View reports</a>
 </section>
 
-<section class="dashboard-grid stat-grid" aria-label="Officer statistics">
+<section class="dashboard-grid stat-grid stat-grid-five" aria-label="Platform statistics">
   <article class="stat-card">
-    <div class="stat-card-top"><span class="stat-card-label">Company approvals</span><span class="stat-card-icon amber"><i data-lucide="building-2"></i></span></div>
-    <strong class="stat-card-value">0</strong><small class="stat-card-caption">Waiting for review</small>
+    <div class="stat-card-top"><span class="stat-card-label">Total students</span><span class="stat-card-icon teal"><i data-lucide="graduation-cap"></i></span></div>
+    <strong class="stat-card-value"><%= dashboardData.totalStudents %></strong><small class="stat-card-caption">Student accounts</small>
   </article>
   <article class="stat-card">
-    <div class="stat-card-top"><span class="stat-card-label">Internship approvals</span><span class="stat-card-icon"><i data-lucide="clipboard-check"></i></span></div>
-    <strong class="stat-card-value">0</strong><small class="stat-card-caption">Listings to review</small>
+    <div class="stat-card-top"><span class="stat-card-label">Total employers</span><span class="stat-card-icon green"><i data-lucide="building-2"></i></span></div>
+    <strong class="stat-card-value"><%= dashboardData.totalEmployers %></strong><small class="stat-card-caption">Employer accounts</small>
   </article>
   <article class="stat-card">
-    <div class="stat-card-top"><span class="stat-card-label">Active students</span><span class="stat-card-icon teal"><i data-lucide="graduation-cap"></i></span></div>
-    <strong class="stat-card-value">0</strong><small class="stat-card-caption">Registered student accounts</small>
+    <div class="stat-card-top"><span class="stat-card-label">Approved postings</span><span class="stat-card-icon"><i data-lucide="briefcase-business"></i></span></div>
+    <strong class="stat-card-value"><%= dashboardData.approvedPostings %></strong><small class="stat-card-caption">Approved internships</small>
   </article>
   <article class="stat-card">
-    <div class="stat-card-top"><span class="stat-card-label">Active employers</span><span class="stat-card-icon green"><i data-lucide="briefcase-business"></i></span></div>
-    <strong class="stat-card-value">0</strong><small class="stat-card-caption">Approved organizations</small>
+    <div class="stat-card-top"><span class="stat-card-label">Applications</span><span class="stat-card-icon amber"><i data-lucide="files"></i></span></div>
+    <strong class="stat-card-value"><%= dashboardData.totalApplications %></strong><small class="stat-card-caption">Submitted applications</small>
+  </article>
+  <article class="stat-card">
+    <div class="stat-card-top"><span class="stat-card-label">Students placed</span><span class="stat-card-icon green"><i data-lucide="user-round-check"></i></span></div>
+    <strong class="stat-card-value"><%= dashboardData.studentsPlaced %></strong><small class="stat-card-caption">Distinct selected students</small>
   </article>
 </section>
 
 <section class="dashboard-grid dashboard-lower-grid">
   <article class="card welcome-card">
-    <i class="welcome-icon" data-lucide="shield-check"></i>
-    <span class="eyebrow eyebrow-on-gradient">UNIVERSITY WORKSPACE</span>
-    <h2>Support every step of the internship journey.</h2>
-    <p>Review submissions, connect students with employers, and keep the opportunity pipeline moving.</p>
-    <a class="button" href="#" data-placeholder-navigation>Review approvals <i data-lucide="arrow-right"></i></a>
+    <i class="welcome-icon" data-lucide="clipboard-check"></i>
+    <span class="eyebrow eyebrow-on-gradient">REVIEW QUEUE</span>
+    <h2><%= dashboardData.pendingApprovals %> items need your attention.</h2>
+    <p>Approve eligible companies and internship postings to keep opportunities moving.</p>
+    <a class="button" href="/officer/approvals">Review approvals <i data-lucide="arrow-right"></i></a>
   </article>
   <article class="card">
     <div class="card-header">
-      <div><h2 class="card-title">Review queue</h2><p class="card-description">Items that may need your attention</p></div>
-      <span class="status-badge status-submitted"><span class="status-dot"></span>0 pending</span>
+      <div><h2 class="card-title">Pending approvals</h2><p class="card-description">Items waiting for officer review</p></div>
+      <a href="/officer/approvals">Open queue</a>
     </div>
-    <div class="role-detail">
+    <a class="role-detail officer-quick-link" href="/officer/approvals?tab=companies">
       <span class="role-detail-icon"><i data-lucide="building-2"></i></span>
       <span class="role-detail-copy"><strong>Company profiles</strong><small>New employer registrations</small></span>
-      <strong>0</strong>
-    </div>
-    <div class="role-detail">
+      <strong><%= dashboardData.pendingCompanies %></strong>
+    </a>
+    <a class="role-detail officer-quick-link" href="/officer/approvals?tab=internships">
       <span class="role-detail-icon"><i data-lucide="briefcase-business"></i></span>
-      <span class="role-detail-copy"><strong>Internship listings</strong><small>New postings submitted</small></span>
-      <strong>0</strong>
-    </div>
+      <span class="role-detail-copy"><strong>Internship postings</strong><small>New opportunities submitted</small></span>
+      <strong><%= dashboardData.pendingInternships %></strong>
+    </a>
+    <a class="button button-secondary officer-secondary-link" href="/officer/users">Manage users</a>
   </article>
-</section>
-
-<section class="card dashboard-activity-card">
-  <div class="card-header">
-    <div><h2 class="card-title">Recent activity</h2><p class="card-description">A snapshot of activity across the platform</p></div>
-    <a href="#" data-placeholder-navigation>View reports</a>
-  </div>
-  <div class="empty-state">
-    <span class="empty-state-icon"><i data-lucide="activity"></i></span>
-    <h3>Nothing to review right now</h3>
-    <p>New approvals and account activity will be listed here as they come in.</p>
-  </div>
 </section>

@@ -1,0 +1,102 @@
+<section class="dashboard-heading">
+  <div>
+    <span class="eyebrow">OFFICER WORKSPACE</span>
+    <h1>Approvals</h1>
+    <p>Review employer profiles and internship postings before they appear to students.</p>
+  </div>
+</section>
+
+<nav class="officer-tabs" aria-label="Approval type">
+  <a class="<%= activeTab === 'companies' ? 'is-active' : '' %>" href="/officer/approvals?tab=companies" <%= activeTab === 'companies' ? 'aria-current="page"' : '' %>>
+    Pending companies <span><%= companies.length %></span>
+  </a>
+  <a class="<%= activeTab === 'internships' ? 'is-active' : '' %>" href="/officer/approvals?tab=internships" <%= activeTab === 'internships' ? 'aria-current="page"' : '' %>>
+    Pending postings <span><%= internships.length %></span>
+  </a>
+</nav>
+
+<% if (activeTab === 'companies') { %>
+  <section class="card officer-table-card">
+    <div class="card-header">
+      <div><h2 class="card-title">Companies awaiting review</h2><p class="card-description">Approval enables a company to publish internship postings.</p></div>
+    </div>
+    <% if (companies.length) { %>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Company</th><th>Employer</th><th>Website</th><th>Actions</th></tr></thead>
+          <tbody>
+            <% companies.forEach((company) => { %>
+              <tr>
+                <td><strong><%= company.name %></strong><% if (company.description) { %><small class="table-subtext"><%= company.description %></small><% } %></td>
+                <td><%= company.user ? company.user.name : '—' %><small class="table-subtext"><%= company.user ? company.user.email : '' %></small></td>
+                <td><% if (company.website && /^https?:\/\//i.test(company.website)) { %><a href="<%= company.website %>" target="_blank" rel="noopener noreferrer"><%= company.website %></a><% } else { %><%= company.website || '—' %><% } %></td>
+                <td>
+                  <div class="officer-actions">
+                    <form method="post" action="/officer/companies/<%= company.id %>/approve" data-confirm-submit data-confirm-title="Approve company?" data-confirm-message="This company will be able to publish internship postings." data-confirm-text="Approve">
+                      <button class="button button-primary button-small" type="submit">Approve</button>
+                    </form>
+                    <form method="post" action="/officer/companies/<%= company.id %>/reject" data-confirm-submit data-confirm-reason="true" data-confirm-title="Reject company?" data-confirm-message="Provide a reason for rejecting this company." data-confirm-text="Reject">
+                      <input type="hidden" name="reason" data-confirm-reason-value>
+                      <button class="button button-danger button-small" type="submit">Reject</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="empty-state officer-empty-state">
+        <span class="empty-state-icon"><i data-lucide="circle-check"></i></span>
+        <h3>No pending companies</h3>
+        <p>New employer registrations will appear here.</p>
+      </div>
+    <% } %>
+  </section>
+<% } else { %>
+  <section class="card officer-table-card">
+    <div class="card-header">
+      <div><h2 class="card-title">Internship postings awaiting review</h2><p class="card-description">Only postings from approved companies can be approved.</p></div>
+    </div>
+    <% if (internships.length) { %>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Posting</th><th>Company</th><th>Positions</th><th>Closing date</th><th>Actions</th></tr></thead>
+          <tbody>
+            <% internships.forEach((internship) => { %>
+              <tr>
+                <td><a href="/officer/approvals/internships/<%= internship.id %>"><strong><%= internship.title %></strong></a></td>
+                <td><%= internship.company ? internship.company.name : 'Company unavailable' %><small class="table-subtext"><%= internship.company ? internship.company.approval_status : '' %></small></td>
+                <td><%= internship.positions %></td>
+                <td><%= new Date(internship.closes_at).toLocaleDateString() %></td>
+                <td>
+                  <div class="officer-actions">
+                    <% if (internship.company && internship.company.approval_status === 'approved') { %>
+                      <form method="post" action="/officer/internships/<%= internship.id %>/approve" data-confirm-submit data-confirm-title="Approve posting?" data-confirm-message="This posting will become visible to students." data-confirm-text="Approve">
+                        <button class="button button-primary button-small" type="submit">Approve</button>
+                      </form>
+                    <% } else { %>
+                      <button class="button button-secondary button-small" type="button" disabled title="Approve the company first">Approve</button>
+                      <small class="field-hint">Company not approved</small>
+                    <% } %>
+                    <form method="post" action="/officer/internships/<%= internship.id %>/reject" data-confirm-submit data-confirm-reason="true" data-confirm-title="Reject posting?" data-confirm-message="Provide a reason for rejecting this posting." data-confirm-text="Reject">
+                      <input type="hidden" name="reason" data-confirm-reason-value>
+                      <button class="button button-danger button-small" type="submit">Reject</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="empty-state officer-empty-state">
+        <span class="empty-state-icon"><i data-lucide="circle-check"></i></span>
+        <h3>No pending postings</h3>
+        <p>New internship submissions will appear here.</p>
+      </div>
+    <% } %>
+  </section>
+<% } %>

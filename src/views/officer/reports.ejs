@@ -1,0 +1,50 @@
+<section class="dashboard-heading">
+  <div>
+    <span class="eyebrow">OFFICER WORKSPACE</span>
+    <h1>Reports</h1>
+    <p>Review participation, application progress, and placements across the platform.</p>
+  </div>
+  <a class="button button-secondary" href="/officer/reports/data">View report data</a>
+</section>
+
+<section class="dashboard-grid stat-grid stat-grid-five" aria-label="Platform statistics">
+  <article class="stat-card">
+    <div class="stat-card-top"><span class="stat-card-label">Total students</span><span class="stat-card-icon teal"><i data-lucide="graduation-cap"></i></span></div>
+    <strong class="stat-card-value"><%= reportData.stats.totalStudents %></strong><small class="stat-card-caption">Student accounts</small>
+  </article>
+  <article class="stat-card">
+    <div class="stat-card-top"><span class="stat-card-label">Total employers</span><span class="stat-card-icon green"><i data-lucide="building-2"></i></span></div>
+    <strong class="stat-card-value"><%= reportData.stats.totalEmployers %></strong><small class="stat-card-caption">Employer accounts</small>
+  </article>
+  <article class="stat-card">
+    <div class="stat-card-top"><span class="stat-card-label">Approved postings</span><span class="stat-card-icon"><i data-lucide="briefcase-business"></i></span></div>
+    <strong class="stat-card-value"><%= reportData.stats.approvedPostings %></strong><small class="stat-card-caption">Approved internships</small>
+  </article>
+  <article class="stat-card">
+    <div class="stat-card-top"><span class="stat-card-label">Applications</span><span class="stat-card-icon amber"><i data-lucide="files"></i></span></div>
+    <strong class="stat-card-value"><%= reportData.stats.totalApplications %></strong><small class="stat-card-caption">Submitted applications</small>
+  </article>
+  <article class="stat-card">
+    <div class="stat-card-top"><span class="stat-card-label">Students placed</span><span class="stat-card-icon green"><i data-lucide="user-round-check"></i></span></div>
+    <strong class="stat-card-value"><%= reportData.stats.studentsPlaced %></strong><small class="stat-card-caption">Distinct selected students</small>
+  </article>
+</section>
+
+<section class="officer-chart-grid" aria-label="Application charts">
+  <article class="card officer-chart-card">
+    <div class="card-header"><div><h2 class="card-title">Applications by status</h2><p class="card-description">Current application pipeline</p></div></div>
+    <div class="officer-chart-canvas"><canvas data-chart="status" aria-label="Applications per status"></canvas></div>
+  </article>
+  <article class="card officer-chart-card">
+    <div class="card-header"><div><h2 class="card-title">Selected students by company</h2><p class="card-description">Distinct students with selected applications</p></div></div>
+    <div class="officer-chart-canvas"><canvas data-chart="company" aria-label="Selected students per company"></canvas></div>
+  </article>
+  <article class="card officer-chart-card officer-chart-wide">
+    <div class="card-header"><div><h2 class="card-title">Applications over time</h2><p class="card-description">Submissions grouped by week</p></div></div>
+    <div class="officer-chart-canvas officer-chart-line"><canvas data-chart="week" aria-label="Applications per week"></canvas></div>
+  </article>
+</section>
+
+<script type="application/json" id="officer-report-data"><%- reportDataJson %></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+<script src="/js/officer-reports.js" defer></script>
