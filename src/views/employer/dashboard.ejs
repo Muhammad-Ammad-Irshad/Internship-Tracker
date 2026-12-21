@@ -46,6 +46,35 @@
   <% } %>
 </section>
 
+<section class="card employer-recent-applicants">
+  <div class="card-header">
+    <div><h2 class="card-title">Recent applicants</h2><p class="card-description">Latest applications across your postings</p></div>
+    <a href="/employer/postings">View postings</a>
+  </div>
+  <% if (dashboardData.recentApplicants.length) { %>
+    <div class="employer-recent-list">
+      <% dashboardData.recentApplicants.forEach((application) => { %>
+        <% const student = application.student || {}; %>
+        <% const profile = student.studentProfile || {}; %>
+        <a class="employer-recent-row" href="/employer/applications/<%= application.id %>">
+          <span class="employer-recent-copy">
+            <strong><%= student.name || application.snapshot.student_name || 'Student' %></strong>
+            <small><%= application.internship.title %> · <%= profile.program || application.snapshot.program || 'Program not provided' %></small>
+            <small><%= application.snapshot.submitted_at ? new Date(application.snapshot.submitted_at).toLocaleDateString() : 'Submission date unavailable' %></small>
+          </span>
+          <span class="status-badge status-<%= application.status.toLowerCase().replace(/ /g, '-') %>"><span class="status-dot"></span><%= application.status %></span>
+        </a>
+      <% }); %>
+    </div>
+  <% } else { %>
+    <div class="empty-state employer-empty-state">
+      <span class="empty-state-icon"><i data-lucide="users-round"></i></span>
+      <h3>No applicants yet</h3>
+      <p>New applications for your postings will appear here.</p>
+    </div>
+  <% } %>
+</section>
+
 <script type="application/json" id="employer-chart-data"><%- chartDataJson %></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
 <script src="/js/employer-dashboard.js" defer></script>

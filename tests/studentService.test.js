@@ -140,39 +140,6 @@ test('getApplicationDetails conceals another student application', async () => {
     .rejects.toBeInstanceOf(NotFoundError);
 });
 
-test('getDashboardData calculates statistics and includes upcoming interviews', async () => {
-  Application.findAll.mockResolvedValue([
-    applicationRecord({
-      id: 4,
-      status: 'Interview Scheduled',
-      statusHistory: [],
-      interviews: [{
-        scheduled_at: new Date(Date.now() + 60_000),
-        location_or_link: 'Online',
-        application_id: 4
-      }],
-      internship: { title: 'Engineer Intern' }
-    }),
-    applicationRecord({
-      id: 3,
-      status: 'Selected',
-      statusHistory: [],
-      interviews: []
-    })
-  ]);
-  Internship.findAll.mockResolvedValue([{ id: 8, title: 'Analyst Intern' }]);
-
-  await expect(studentService.getDashboardData(12)).resolves.toMatchObject({
-    totalApplications: 2,
-    activeApplications: 1,
-    shortlisted: 0,
-    interviews: 1,
-    selected: 1,
-    applicationsByStatus: expect.objectContaining({ values: expect.any(Array) }),
-    closingSoon: [{ id: 8, title: 'Analyst Intern' }]
-  });
-});
-
 test('submitApplication delegates to the shared application service', async () => {
   const application = { id: 9 };
   applicationService.submitApplication.mockResolvedValue(application);

@@ -258,11 +258,21 @@ describe('applicationService.changeStatus', () => {
       internship.id
     );
 
-    await applicationService.changeStatus(
+    const reviewedApplication = await applicationService.changeStatus(
       { id: employer.id, role: 'employer' },
       application.id,
       'Under Review'
     );
+    expect(reviewedApplication.status).toBe('Under Review');
+    await expect(StatusHistory.findOne({
+      where: {
+        application_id: application.id,
+        to_status: 'Under Review'
+      }
+    })).resolves.toMatchObject({
+      from_status: 'Submitted',
+      actor_id: employer.id
+    });
 
     await expect(Notification.findOne({
       where: {

@@ -54,6 +54,11 @@ describe('authService.registerUser', () => {
     });
 
     expect(bcrypt.hash).toHaveBeenCalledWith('pass1234', 12);
+    expect(User.create).toHaveBeenCalledWith(expect.objectContaining({
+      email: 'student@example.com',
+      password_hash: 'hashed-password'
+    }), { transaction });
+    expect(User.create.mock.calls[0][0]).not.toHaveProperty('password');
     expect(StudentProfile.create).toHaveBeenCalledWith({ user_id: 7 }, { transaction });
     expect(user).not.toHaveProperty('password_hash');
     expect(transaction.commit).toHaveBeenCalled();

@@ -2,6 +2,7 @@ const path = require('path');
 const { validationResult } = require('express-validator');
 const { AppError } = require('../errors/AppError');
 const studentService = require('../services/studentService');
+const dashboardService = require('../services/dashboardService');
 const internshipService = require('../services/internshipService');
 const { removeUploadedFile } = require('../middleware/cvUpload');
 
@@ -30,7 +31,7 @@ async function performMutation(req, res, next, operation, successMessage, destin
 }
 
 async function showDashboard(req, res) {
-  const dashboardData = await studentService.getDashboardData(req.session.user.id);
+  const dashboardData = await dashboardService.getStudentDashboardData(req.session.user.id);
   const chartDataJson = JSON.stringify(dashboardData.applicationsByStatus).replace(/</g, '\\u003c');
   return res.render('student/dashboard', { dashboardData, chartDataJson });
 }

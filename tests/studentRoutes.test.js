@@ -166,7 +166,10 @@ describe('student routes', () => {
       .get('/student/dashboard')
       .expect(200)
       .expect(/Applications by status/)
-      .expect(/Closing soon/);
+      .expect(/Closing soon/)
+      .expect(/No applications yet/)
+      .expect(/No upcoming interviews/)
+      .expect(/Software Intern/);
     await agent
       .get('/student/profile')
       .expect(200)

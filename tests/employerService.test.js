@@ -52,7 +52,6 @@ beforeEach(() => {
   jest.clearAllMocks();
   sequelize.transaction.mockImplementation(async (callback) => callback(transaction));
 });
-
 describe('employerService company and posting operations', () => {
   test('loads the employer company profile', async () => {
     const company = { id: 5, user_id: 7, approval_status: 'approved' };
@@ -222,43 +221,5 @@ describe('employerService applicant and application operations', () => {
       21,
       'Under Review'
     );
-  });
-});
-
-describe('employerService dashboard', () => {
-  test('returns posting, applicant, and position statistics', async () => {
-    Company.findOne.mockResolvedValue({ id: 4, user_id: 7 });
-    Internship.findAll.mockResolvedValue([
-      createPosting({
-        id: 11,
-        title: 'Engineer',
-        approval_status: 'approved',
-        closes_at: new Date(Date.now() + 60_000),
-        positions: 3,
-        applications: [{ status: 'Shortlisted' }, { status: 'Selected' }]
-      }),
-      createPosting({
-        id: 12,
-        title: 'Designer',
-        approval_status: 'pending',
-        closes_at: new Date(Date.now() + 60_000),
-        positions: 2,
-        applications: [{ status: 'Submitted' }]
-      })
-    ]);
-
-    await expect(employerService.getDashboardData(7)).resolves.toEqual({
-      activePostings: 1,
-      totalApplicants: 3,
-      shortlisted: 1,
-      selected: 1,
-      positionsFilled: 1,
-      positionsTotal: 3,
-      positionsAvailable: 2,
-      applicantsPerPosting: {
-        labels: ['Engineer', 'Designer'],
-        values: [2, 1]
-      }
-    });
   });
 });

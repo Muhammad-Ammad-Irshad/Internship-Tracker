@@ -2,6 +2,7 @@ const path = require('path');
 const { validationResult } = require('express-validator');
 const { AppError } = require('../errors/AppError');
 const employerService = require('../services/employerService');
+const dashboardService = require('../services/dashboardService');
 
 function redirectIfInvalid(req, res, destination) {
   const result = validationResult(req);
@@ -54,7 +55,7 @@ function toDateTimeLocal(value) {
 }
 
 async function showDashboard(req, res) {
-  const dashboardData = await employerService.getDashboardData(req.session.user.id);
+  const dashboardData = await dashboardService.getEmployerDashboardData(req.session.user.id);
   const chartDataJson = JSON.stringify(dashboardData.applicantsPerPosting).replace(/</g, '\\u003c');
   return res.render('employer/dashboard', { dashboardData, chartDataJson });
 }

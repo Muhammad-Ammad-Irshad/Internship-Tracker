@@ -1369,6 +1369,49 @@ svg {
   padding: 20px;
 }
 
+.employer-recent-applicants {
+  min-width: 0;
+  padding: 20px;
+}
+
+.employer-recent-list {
+  display: grid;
+}
+
+.employer-recent-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 0;
+  border-top: 1px solid var(--color-border);
+  color: inherit;
+  text-decoration: none;
+}
+
+.employer-recent-row:hover {
+  background: var(--color-surface-muted);
+}
+
+.employer-recent-copy {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.employer-recent-copy strong {
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.employer-recent-copy small {
+  color: var(--color-text-muted);
+  font-size: 11px;
+}
+
 .employer-form-card {
   max-width: 900px;
 }

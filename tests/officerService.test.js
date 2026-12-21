@@ -58,7 +58,6 @@ beforeEach(() => {
   sequelize.transaction.mockImplementation(async (callback) => callback(transaction));
   Notification.create.mockResolvedValue({});
 });
-
 describe('officerService approval actions', () => {
   test('approves a company and notifies its employer in one transaction', async () => {
     const company = createRecord({
@@ -215,64 +214,5 @@ describe('officerService user management', () => {
 
     await expect(officerService.setUserActiveStatus(9, 7, false)).resolves.toBe(user);
     expect(user.update).toHaveBeenCalledWith({ is_active: false }, { transaction });
-  });
-});
-
-describe('officerService reports', () => {
-  beforeEach(() => {
-    User.count.mockImplementation(async ({ where }) => (
-      where.role === 'student' ? 12 : 4
-    ));
-    Internship.count.mockImplementation(async ({ where }) => (
-      where.approval_status === 'approved' ? 6 : 3
-    ));
-    Company.count.mockResolvedValue(3);
-    Application.count.mockImplementation(async (options = {}) => (
-      options.distinct ? 2 : 25
-    ));
-  });
-
-  test('returns dashboard statistics and pending approval counts', async () => {
-    await expect(officerService.getDashboardData()).resolves.toEqual({
-      totalStudents: 12,
-      totalEmployers: 4,
-      approvedPostings: 6,
-      totalApplications: 25,
-      studentsPlaced: 2,
-      pendingCompanies: 3,
-      pendingInternships: 3,
-      pendingApprovals: 6
-    });
-  });
-
-  test('returns chart series for status, company placements, and weekly applications', async () => {
-    Application.findAll.mockImplementation(async (options) => {
-      if (options.group) {
-        return [{ status: 'Submitted', count: '3' }, { status: 'Selected', count: '2' }];
-      }
-      if (options.where) {
-        return [
-          { student_id: 1, internship: { company: { id: 3, name: 'Northstar' } } },
-          { student_id: 1, internship: { company: { id: 3, name: 'Northstar' } } },
-          { student_id: 2, internship: { company: { id: 3, name: 'Northstar' } } }
-        ];
-      }
-      return [
-        { snapshot: { submitted_at: '2025-01-08T12:00:00.000Z' } },
-        { snapshot: { submitted_at: '2025-01-09T12:00:00.000Z' } }
-      ];
-    });
-
-    const report = await officerService.getReportData();
-    expect(report.applicationsPerStatus.labels).toContain('Submitted');
-    expect(report.applicationsPerStatus.values[0]).toBe(3);
-    expect(report.selectedStudentsPerCompany).toEqual({
-      labels: ['Northstar'],
-      values: [2]
-    });
-    expect(report.applicationsPerWeek).toEqual({
-      labels: ['2025-01-06'],
-      values: [2]
-    });
   });
 });

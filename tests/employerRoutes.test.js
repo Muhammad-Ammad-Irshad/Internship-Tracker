@@ -126,7 +126,9 @@ describe('employer routes', () => {
       .get('/employer/dashboard')
       .expect(200)
       .expect(/Applicants per posting/)
-      .expect(/Software Intern/);
+      .expect(/Software Intern/)
+      .expect(/Recent applicants/)
+      .expect(/No applicants yet/);
     await agent
       .get('/employer/postings')
       .expect(200)

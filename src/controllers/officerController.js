@@ -1,6 +1,7 @@
 const { validationResult } = require('express-validator');
 const { AppError } = require('../errors/AppError');
 const officerService = require('../services/officerService');
+const dashboardService = require('../services/dashboardService');
 
 function redirectIfInvalid(req, res, destination) {
   const result = validationResult(req);
@@ -27,8 +28,9 @@ async function performMutation(req, res, next, operation, successMessage, destin
 }
 
 async function showDashboard(req, res) {
-  const dashboardData = await officerService.getDashboardData();
-  return res.render('officer/dashboard', { dashboardData });
+  const dashboardData = await dashboardService.getOfficerDashboardData();
+  const chartDataJson = JSON.stringify(dashboardData).replace(/</g, '\\u003c');
+  return res.render('officer/dashboard', { dashboardData, chartDataJson });
 }
 
 async function showApprovals(req, res) {
@@ -66,13 +68,13 @@ async function showUsers(req, res) {
 }
 
 async function showReports(req, res) {
-  const reportData = await officerService.getReportData();
+  const reportData = await dashboardService.getOfficerReportData();
   const reportDataJson = JSON.stringify(reportData).replace(/</g, '\\u003c');
   return res.render('officer/reports', { reportData, reportDataJson });
 }
 
 async function getReportsData(req, res) {
-  const reportData = await officerService.getReportData();
+  const reportData = await dashboardService.getOfficerReportData();
   return res.json(reportData);
 }
 

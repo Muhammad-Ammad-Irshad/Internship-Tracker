@@ -73,13 +73,6 @@ function normalizePostingData(data) {
   };
 }
 
-function countStatuses(applications) {
-  return applications.reduce((counts, application) => {
-    counts[application.status] = (counts[application.status] || 0) + 1;
-    return counts;
-  }, {});
-}
-
 /**
  * Get the authenticated employer's company profile.
  *
@@ -395,42 +388,6 @@ async function changeApplicantStatus(employerId, applicationId, newStatus) {
   );
 }
 
-/**
- * Get employer dashboard statistics and applicant counts per posting.
- *
- * @param {number} employerId - Authenticated employer's user ID.
- * @returns {Promise<object>} Posting, applicant, shortlist, selection, and capacity statistics.
- * @throws {NotFoundError} If the employer has no company profile.
- */
-async function getDashboardData(employerId) {
-  const postings = await getPostings(employerId);
-  const activePostings = postings.filter((posting) => (
-    posting.approval_status === 'approved'
-    && new Date(posting.closes_at) > new Date()
-  ));
-  const approvedPostings = postings.filter((posting) => posting.approval_status === 'approved');
-  const applications = postings.flatMap((posting) => posting.applications || []);
-  const selected = applications.filter((application) => application.status === 'Selected');
-  const positionsTotal = approvedPostings.reduce((total, posting) => total + posting.positions, 0);
-  const positionsFilled = approvedPostings.reduce((total, posting) => (
-    total + (posting.applications || []).filter((application) => application.status === 'Selected').length
-  ), 0);
-
-  return {
-    activePostings: activePostings.length,
-    totalApplicants: applications.length,
-    shortlisted: applications.filter((application) => application.status === 'Shortlisted').length,
-    selected: selected.length,
-    positionsFilled,
-    positionsTotal,
-    positionsAvailable: Math.max(positionsTotal - positionsFilled, 0),
-    applicantsPerPosting: {
-      labels: postings.map((posting) => posting.title),
-      values: postings.map((posting) => posting.applicantCount)
-    }
-  };
-}
-
 module.exports = {
   changeApplicantStatus,
   createPosting,
@@ -438,7 +395,6 @@ module.exports = {
   getApplicationCv,
   getApplicationDetails,
   getCompanyProfile,
-  getDashboardData,
   getOwnedInternship,
   getPostings,
   updateCompanyProfile,

@@ -6,14 +6,17 @@ jest.mock('../src/services/authService', () => ({
 jest.mock('../src/services/officerService', () => ({
   approveCompany: jest.fn(),
   approveInternship: jest.fn(),
-  getDashboardData: jest.fn(),
   getInternshipDetails: jest.fn(),
   getPendingApprovals: jest.fn(),
-  getReportData: jest.fn(),
   getUsers: jest.fn(),
   rejectCompany: jest.fn(),
   rejectInternship: jest.fn(),
   setUserActiveStatus: jest.fn()
+}));
+
+jest.mock('../src/services/dashboardService', () => ({
+  getOfficerDashboardData: jest.fn(),
+  getOfficerReportData: jest.fn()
 }));
 
 const session = require('express-session');
@@ -21,6 +24,7 @@ const request = require('supertest');
 const app = require('../src/app');
 const authService = require('../src/services/authService');
 const officerService = require('../src/services/officerService');
+const dashboardService = require('../src/services/dashboardService');
 
 const reportData = {
   stats: {
@@ -64,12 +68,11 @@ beforeEach(async () => {
     name: 'Placement Officer',
     role: 'officer'
   });
-  officerService.getDashboardData.mockResolvedValue({
-    totalStudents: 12,
-    totalEmployers: 4,
-    approvedPostings: 6,
-    totalApplications: 25,
-    studentsPlaced: 2,
+  dashboardService.getOfficerDashboardData.mockResolvedValue({
+    stats: reportData.stats,
+    applicationsPerStatus: reportData.applicationsPerStatus,
+    selectedStudentsPerCompany: reportData.selectedStudentsPerCompany,
+    applicationsPerWeek: reportData.applicationsPerWeek,
     pendingCompanies: 1,
     pendingInternships: 2,
     pendingApprovals: 3
@@ -102,7 +105,7 @@ beforeEach(async () => {
     pageSize: 10,
     totalPages: 1
   });
-  officerService.getReportData.mockResolvedValue(reportData);
+  dashboardService.getOfficerReportData.mockResolvedValue(reportData);
 
   officerAgent = request.agent(app.createApp({
     sessionStore: new session.MemoryStore()
@@ -121,7 +124,34 @@ describe('officer routes', () => {
       .expect(200)
       .expect(/3 items need your attention/)
       .expect(/Total students/)
+      .expect(/Applications by status/)
       .expect(/href="\/officer\/approvals"/);
+  });
+
+  test('shows meaningful empty states when the officer has no pending approvals or report data', async () => {
+    dashboardService.getOfficerDashboardData.mockResolvedValue({
+      stats: {
+        totalStudents: 0,
+        totalEmployers: 0,
+        approvedPostings: 0,
+        totalApplications: 0,
+        studentsPlaced: 0
+      },
+      pendingCompanies: 0,
+      pendingInternships: 0,
+      pendingApprovals: 0,
+      applicationsPerStatus: { labels: ['Submitted'], values: [0] },
+      selectedStudentsPerCompany: { labels: [], values: [] },
+      applicationsPerWeek: { labels: [], values: [] }
+    });
+
+    await officerAgent
+      .get('/officer/dashboard')
+      .expect(200)
+      .expect(/all caught up/)
+      .expect(/No applications yet/)
+      .expect(/No placements yet/)
+      .expect(/No weekly activity yet/);
   });
 
   test('renders approval tabs, pending rows, and rejection-reason modal support', async () => {

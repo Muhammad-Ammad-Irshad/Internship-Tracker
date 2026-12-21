@@ -1,6 +1,6 @@
 const fs = require('fs/promises');
 const path = require('path');
-const { Op } = require('sequelize');
+
 const {
   Application,
   Company,
@@ -12,12 +12,11 @@ const {
   sequelize
 } = require('../models');
 const { NotFoundError, ValidationError } = require('../errors/AppError');
-const { STATUSES, isValidTransition } = require('./statusTransitions');
+const { isValidTransition } = require('./statusTransitions');
 const applicationService = require('./applicationService');
 
 const projectRoot = path.resolve(__dirname, '..', '..');
 const cvsRoot = path.resolve(projectRoot, 'uploads', 'cvs');
-const activeStatuses = ['Submitted', 'Under Review', 'Shortlisted', 'Interview Scheduled'];
 
 function assertId(id, label) {
   if (!Number.isInteger(id) || id < 1) {
@@ -311,58 +310,6 @@ async function getApplicationDetails(studentId, applicationId) {
 }
 
 /**
- * Get dashboard statistics, upcoming interviews, and internships closing soon.
- *
- * @param {number} studentId - Authenticated student's user ID.
- * @returns {Promise<object>} Dashboard statistics and student-specific activity.
- * @throws {ValidationError} If the student ID is invalid.
- */
-async function getDashboardData(studentId) {
-  const applications = await getApplications(studentId);
-  const now = new Date();
-  const upcomingInterviews = applications.flatMap((application) => (
-    application.status === 'Interview Scheduled'
-      ? (application.interviews || [])
-        .filter((interview) => new Date(interview.scheduled_at) >= now)
-        .map((interview) => ({ ...interview, application }))
-      : []
-  )).sort((left, right) => (
-    new Date(left.scheduled_at) - new Date(right.scheduled_at)
-  ));
-  const applicationsByStatus = {
-    labels: STATUSES,
-    values: STATUSES.map((status) => (
-      applications.filter((application) => application.status === status).length
-    ))
-  };
-  const closingSoon = await Internship.findAll({
-    where: {
-      approval_status: 'approved',
-      closes_at: { [Op.gt]: now }
-    },
-    include: [{
-      model: Company,
-      as: 'company',
-      where: { approval_status: 'approved' },
-      required: true
-    }],
-    order: [['closes_at', 'ASC']],
-    limit: 5
-  });
-
-  return {
-    totalApplications: applications.length,
-    activeApplications: applications.filter((application) => activeStatuses.includes(application.status)).length,
-    shortlisted: applications.filter((application) => application.status === 'Shortlisted').length,
-    interviews: applications.filter((application) => application.status === 'Interview Scheduled').length,
-    selected: applications.filter((application) => application.status === 'Selected').length,
-    upcomingInterviews,
-    applicationsByStatus,
-    closingSoon
-  };
-}
-
-/**
  * Submit an application through the shared application service.
  *
  * @param {number} studentId - Authenticated student's user ID.
@@ -398,7 +345,6 @@ module.exports = {
   getApplicationDetails,
   getApplications,
   getCvDownload,
-  getDashboardData,
   getProfile,
   submitApplication,
   updateProfile,

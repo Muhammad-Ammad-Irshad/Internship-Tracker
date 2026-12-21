@@ -1,15 +1,12 @@
 const { Op } = require('sequelize');
 const {
-  Application,
   Company,
   Internship,
   Notification,
-  Sequelize,
   User,
   sequelize
 } = require('../models');
 const { ConflictError, ForbiddenError, NotFoundError, ValidationError } = require('../errors/AppError');
-const { STATUSES } = require('./statusTransitions');
 const notificationSocket = require('../sockets/notificationSocket');
 
 const USER_ROLES = ['student', 'employer', 'officer'];
@@ -334,139 +331,11 @@ async function setUserActiveStatus(userId, officerId, isActive) {
   });
 }
 
-async function getPlatformStats() {
-  const [
-    totalStudents,
-    totalEmployers,
-    approvedPostings,
-    totalApplications,
-    studentsPlaced
-  ] = await Promise.all([
-    User.count({ where: { role: 'student' } }),
-    User.count({ where: { role: 'employer' } }),
-    Internship.count({ where: { approval_status: 'approved' } }),
-    Application.count(),
-    Application.count({
-      distinct: true,
-      col: 'student_id',
-      where: { status: 'Selected' }
-    })
-  ]);
-  return { totalStudents, totalEmployers, approvedPostings, totalApplications, studentsPlaced };
-}
-
-/**
- * Get platform statistics and pending approval counts for the officer dashboard.
- *
- * @returns {Promise<object>} Dashboard statistics and approval queue counts.
- */
-async function getDashboardData() {
-  const [stats, pendingCompanies, pendingInternships] = await Promise.all([
-    getPlatformStats(),
-    Company.count({ where: { approval_status: 'pending' } }),
-    Internship.count({ where: { approval_status: 'pending' } })
-  ]);
-  return {
-    ...stats,
-    pendingCompanies,
-    pendingInternships,
-    pendingApprovals: pendingCompanies + pendingInternships
-  };
-}
-
-function getWeekStart(dateValue) {
-  const date = new Date(dateValue);
-  if (Number.isNaN(date.getTime())) {
-    return null;
-  }
-  const dayOffset = (date.getUTCDay() + 6) % 7;
-  date.setUTCDate(date.getUTCDate() - dayOffset);
-  date.setUTCHours(0, 0, 0, 0);
-  return date.toISOString().slice(0, 10);
-}
-
-/**
- * Get dashboard statistics and chart series for the officer reports page.
- *
- * @returns {Promise<object>} Statistics and datasets for the three report charts.
- */
-async function getReportData() {
-  const [stats, statusRows, selectedApplications, applications] = await Promise.all([
-    getPlatformStats(),
-    Application.findAll({
-      attributes: ['status', [Sequelize.fn('COUNT', Sequelize.col('status')), 'count']],
-      group: ['status'],
-      raw: true
-    }),
-    Application.findAll({
-      attributes: ['student_id'],
-      where: { status: 'Selected' },
-      include: [{
-        model: Internship,
-        as: 'internship',
-        attributes: ['id'],
-        include: [{
-          model: Company,
-          as: 'company',
-          attributes: ['id', 'name']
-        }]
-      }]
-    }),
-    Application.findAll({
-      attributes: ['snapshot'],
-      raw: true
-    })
-  ]);
-
-  const statusCounts = new Map(statusRows.map((row) => [row.status, Number(row.count)]));
-  const companyStudents = new Map();
-  for (const application of selectedApplications) {
-    const company = application.internship?.company;
-    if (!company) {
-      continue;
-    }
-    if (!companyStudents.has(company.id)) {
-      companyStudents.set(company.id, { name: company.name, studentIds: new Set() });
-    }
-    companyStudents.get(company.id).studentIds.add(application.student_id);
-  }
-
-  const weeklyCounts = new Map();
-  for (const application of applications) {
-    const week = getWeekStart(application.snapshot?.submitted_at);
-    if (week) {
-      weeklyCounts.set(week, (weeklyCounts.get(week) || 0) + 1);
-    }
-  }
-
-  const companyRows = Array.from(companyStudents.values())
-    .sort((left, right) => left.name.localeCompare(right.name));
-  const weekRows = Array.from(weeklyCounts.entries()).sort(([left], [right]) => left.localeCompare(right));
-
-  return {
-    stats,
-    applicationsPerStatus: {
-      labels: STATUSES,
-      values: STATUSES.map((status) => statusCounts.get(status) || 0)
-    },
-    selectedStudentsPerCompany: {
-      labels: companyRows.map((company) => company.name),
-      values: companyRows.map((company) => company.studentIds.size)
-    },
-    applicationsPerWeek: {
-      labels: weekRows.map(([week]) => week),
-      values: weekRows.map(([, count]) => count)
-    }
-  };
-}
-
 module.exports = {
   approveCompany,
   approveInternship,
-  getDashboardData,
   getInternshipDetails,
   getPendingApprovals,
-  getReportData,
   getUsers,
   rejectCompany,
   rejectInternship,
