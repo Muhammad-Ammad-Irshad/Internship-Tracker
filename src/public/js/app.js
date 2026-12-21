@@ -16,7 +16,7 @@
       if (savedTheme === 'light' || savedTheme === 'dark') {
         theme = savedTheme;
       }
-    } catch (error) {
+    } catch {
       theme = 'light';
     }
 
@@ -29,7 +29,7 @@
         button.setAttribute('aria-pressed', String(nextTheme === 'dark'));
         try {
           window.localStorage.setItem('internship-tracker-theme', nextTheme);
-        } catch (error) {
+        } catch {
           showToast('warning', 'Your theme preference could not be saved in this browser.');
         }
       });
@@ -273,7 +273,7 @@
     });
     overlay.addEventListener('click', () => setOpen(false));
     sidebar.querySelectorAll('.nav-link').forEach((link) => {
-      link.addEventListener('click', (event) => {
+      link.addEventListener('click', () => {
         if (window.matchMedia('(max-width: 900px)').matches) {
           setOpen(false);
         }

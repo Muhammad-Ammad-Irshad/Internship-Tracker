@@ -24,7 +24,6 @@ jest.mock('../src/models', () => ({
 }));
 
 const {
-  Application,
   Company,
   Internship,
   Notification,
@@ -32,7 +31,6 @@ const {
   User
 } = require('../src/models');
 const {
-  ConflictError,
   ForbiddenError,
   ValidationError
 } = require('../src/errors/AppError');

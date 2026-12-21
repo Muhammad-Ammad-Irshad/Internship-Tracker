@@ -25,7 +25,7 @@ jest.mock('../src/services/applicationService', () => ({
 
 const fs = require('fs/promises');
 const path = require('path');
-const { Application, Internship, StudentProfile, sequelize } = require('../src/models');
+const { Application, StudentProfile, sequelize } = require('../src/models');
 const applicationService = require('../src/services/applicationService');
 const { NotFoundError, ValidationError } = require('../src/errors/AppError');
 const studentService = require('../src/services/studentService');
