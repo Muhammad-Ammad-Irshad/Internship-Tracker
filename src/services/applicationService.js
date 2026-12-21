@@ -156,14 +156,15 @@ async function submitApplication(studentId, internshipId) {
  * @param {{id: number, role: string}} actor - Authenticated student or employer.
  * @param {number} applicationId - ID of the application to update.
  * @param {string} newStatus - Requested application status.
+ * @param {{transaction?: import('sequelize').Transaction}} [options] - Existing transaction for a larger atomic workflow.
  * @returns {Promise<object>} The updated application.
  * @throws {NotFoundError} If the application does not exist.
  * @throws {ForbiddenError} If the actor is not authorized to change the status.
  * @throws {ValidationError} If the requested transition is not allowed.
  * @throws {ConflictError} If the internship has no remaining selection capacity.
  */
-async function changeStatus(actor, applicationId, newStatus) {
-  const application = await sequelize.transaction(async (transaction) => {
+async function changeStatus(actor, applicationId, newStatus, { transaction: existingTransaction } = {}) {
+  const updateApplication = async (transaction) => {
     const currentApplication = await Application.findByPk(applicationId, {
       include: [{
         model: Internship,
@@ -240,9 +241,16 @@ async function changeStatus(actor, applicationId, newStatus) {
     }, { transaction });
 
     return currentApplication;
-  });
+  };
 
-  await notifyStatusChange(application);
+  let application;
+  if (existingTransaction) {
+    application = await updateApplication(existingTransaction);
+    existingTransaction.afterCommit(() => notifyStatusChange(application));
+  } else {
+    application = await sequelize.transaction(updateApplication);
+    await notifyStatusChange(application);
+  }
   return application;
 }
 

@@ -1,0 +1,54 @@
+<section class="dashboard-heading">
+  <div>
+    <span class="eyebrow">APPLICANTS</span>
+    <h1><%= internship.title %></h1>
+    <p>Review applications for this internship posting.</p>
+  </div>
+  <a class="button button-secondary" href="/employer/postings"><i data-lucide="arrow-left"></i>Back to postings</a>
+</section>
+
+<section class="card employer-table-card">
+  <form class="employer-applicant-filters" method="get" action="/employer/postings/<%= internship.id %>/applicants">
+    <label class="form-field">
+      <span>Search by student name</span>
+      <input class="form-control" type="search" name="search" value="<%= filters.search %>" placeholder="Student name">
+    </label>
+    <label class="form-field">
+      <span>Status</span>
+      <select class="form-control" name="status">
+        <option value="">All statuses</option>
+        <% ['Submitted', 'Under Review', 'Shortlisted', 'Interview Scheduled', 'Selected', 'Rejected', 'Withdrawn'].forEach((status) => { %>
+          <option value="<%= status %>" <%= filters.status === status ? 'selected' : '' %>><%= status %></option>
+        <% }); %>
+      </select>
+    </label>
+    <button class="button button-primary" type="submit"><i data-lucide="search"></i>Filter</button>
+  </form>
+
+  <% if (applications.length) { %>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Student</th><th>Program</th><th>CGPA</th><th>Skills</th><th>Submitted</th><th>Status</th></tr></thead>
+        <tbody>
+          <% applications.forEach((application) => { %>
+            <% const snapshot = application.snapshot || {}; %>
+            <tr>
+              <td><a href="/employer/applications/<%= application.id %>"><strong><%= snapshot.student_name || application.student.name %></strong></a><small class="table-subtext"><%= snapshot.email || application.student.email %></small></td>
+              <td><%= snapshot.program || (application.student.studentProfile && application.student.studentProfile.program) || '—' %></td>
+              <td><%= snapshot.cgpa || (application.student.studentProfile && application.student.studentProfile.cgpa) || '—' %></td>
+              <td><div class="tag-list"><% (snapshot.skills || (application.student.studentProfile && application.student.studentProfile.skills) || []).forEach((skill) => { %><span class="tag-chip"><%= skill %></span><% }); %></div></td>
+              <td><%= snapshot.submitted_at ? new Date(snapshot.submitted_at).toLocaleDateString() : '—' %></td>
+              <td><span class="status-badge status-<%= application.status.toLowerCase().replace(/ /g, '-') %>"><span class="status-dot"></span><%= application.status %></span></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <div class="empty-state employer-empty-state">
+      <span class="empty-state-icon"><i data-lucide="users-round"></i></span>
+      <h3>No applicants found</h3>
+      <p>Try changing the status filter or search term.</p>
+    </div>
+  <% } %>
+</section>

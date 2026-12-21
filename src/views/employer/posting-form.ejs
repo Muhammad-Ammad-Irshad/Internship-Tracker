@@ -1,0 +1,52 @@
+<section class="dashboard-heading">
+  <div>
+    <span class="eyebrow">EMPLOYER WORKSPACE</span>
+    <h1><%= posting ? 'Edit posting' : 'Create a posting' %></h1>
+    <p><%= posting ? 'Your edits will be sent for approval again.' : 'Submit an opportunity for officer approval.' %></p>
+  </div>
+  <a class="button button-secondary" href="/employer/postings"><i data-lucide="arrow-left"></i>Back to postings</a>
+</section>
+
+<% if (company.approval_status !== 'approved') { %>
+  <div class="approval-banner approval-banner-<%= company.approval_status %>">
+    <span class="approval-banner-icon"><i data-lucide="triangle-alert"></i></span>
+    <div><strong>Your company is not approved</strong><p>New postings cannot be created until your company is approved. You can still update an existing posting.</p></div>
+  </div>
+<% } %>
+
+<section class="card employer-form-card">
+  <form method="post" action="<%= formAction %>" class="form-grid" data-validate-form>
+    <label class="form-field">
+      <span>Posting title</span>
+      <input type="text" name="title" maxlength="255" value="<%= posting ? posting.title : '' %>" required>
+    </label>
+    <label class="form-field">
+      <span>Description</span>
+      <textarea name="description" rows="7" required><%= posting ? posting.description : '' %></textarea>
+    </label>
+    <label class="form-field">
+      <span>Required skills</span>
+      <input type="text" name="requiredSkills" value="<%= requiredSkillsValue %>" placeholder="JavaScript, SQL, Communication">
+      <small class="field-hint">Separate each skill with a comma.</small>
+    </label>
+    <div class="employer-form-grid">
+      <label class="form-field">
+        <span>Location</span>
+        <input type="text" name="location" maxlength="255" value="<%= posting ? posting.location : '' %>" required>
+      </label>
+      <label class="form-field">
+        <span>Positions</span>
+        <input type="number" name="positions" min="1" step="1" value="<%= posting ? posting.positions : 1 %>" required>
+      </label>
+      <label class="form-field">
+        <span>Closing date and time</span>
+        <input type="datetime-local" name="closes_at" value="<%= closesAtValue %>" required>
+      </label>
+    </div>
+    <div class="employer-form-actions">
+      <button class="button button-primary" type="submit" <%= !posting && company.approval_status !== 'approved' ? 'disabled' : '' %>>
+        <i data-lucide="send"></i><%= posting ? 'Save and resubmit' : 'Submit for approval' %>
+      </button>
+    </div>
+  </form>
+</section>

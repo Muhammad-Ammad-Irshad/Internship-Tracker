@@ -1,0 +1,45 @@
+<section class="dashboard-heading">
+  <div>
+    <span class="eyebrow">EMPLOYER WORKSPACE</span>
+    <h1>Company profile</h1>
+    <p>Keep your organization details current for students and university officers.</p>
+  </div>
+</section>
+
+<section class="approval-banner approval-banner-<%= company.approval_status %>">
+  <span class="approval-banner-icon"><i data-lucide="<%= company.approval_status === 'approved' ? 'circle-check' : company.approval_status === 'rejected' ? 'circle-alert' : 'clock-3' %>"></i></span>
+  <div>
+    <strong>Company status: <%= company.approval_status.charAt(0).toUpperCase() + company.approval_status.slice(1) %></strong>
+    <% if (company.approval_status === 'pending') { %>
+      <p>Your profile is waiting for review. You can edit your details while it is pending.</p>
+    <% } else if (company.approval_status === 'approved') { %>
+      <p>Your company is approved. Updating profile details will not change this status.</p>
+    <% } else { %>
+      <p>Your company was not approved. Update your details and contact the placement office.</p>
+      <% if (company.rejection_reason) { %><p><strong>Reason:</strong> <%= company.rejection_reason %></p><% } %>
+    <% } %>
+  </div>
+</section>
+
+<section class="card employer-form-card">
+  <div class="card-header">
+    <div><h2 class="card-title">Organization details</h2><p class="card-description">Your approval status is preserved when you save these changes.</p></div>
+  </div>
+  <form method="post" action="/employer/company" class="form-grid" data-validate-form>
+    <label class="form-field">
+      <span>Company name</span>
+      <input type="text" name="name" maxlength="255" value="<%= company.name %>" required>
+    </label>
+    <label class="form-field">
+      <span>Description</span>
+      <textarea name="description" maxlength="5000" rows="5"><%= company.description || '' %></textarea>
+    </label>
+    <label class="form-field">
+      <span>Website</span>
+      <input type="url" name="website" value="<%= company.website || '' %>" placeholder="https://example.com">
+    </label>
+    <div class="employer-form-actions">
+      <button class="button button-primary" type="submit"><i data-lucide="save"></i>Save company profile</button>
+    </div>
+  </form>
+</section>

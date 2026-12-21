@@ -1190,6 +1190,270 @@ svg {
   color: var(--color-warning);
 }
 
+.approval-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  margin-bottom: 18px;
+  padding: 16px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+}
+
+.approval-banner-icon {
+  display: grid;
+  width: 35px;
+  height: 35px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+}
+
+.approval-banner strong {
+  color: var(--color-text);
+  font-size: 12px;
+}
+
+.approval-banner p {
+  margin: 4px 0 0;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.approval-banner-pending {
+  border-color: var(--color-warning-border);
+  background: var(--color-warning-soft);
+}
+
+.approval-banner-pending .approval-banner-icon {
+  color: var(--color-warning);
+}
+
+.approval-banner-approved {
+  border-color: var(--color-success-border);
+  background: var(--color-success-soft);
+}
+
+.approval-banner-approved .approval-banner-icon {
+  color: var(--color-success);
+}
+
+.approval-banner-rejected {
+  border-color: var(--color-danger-border);
+  background: var(--color-danger-soft);
+}
+
+.approval-banner-rejected .approval-banner-icon {
+  color: var(--color-danger);
+}
+
+.employer-form-card,
+.employer-table-card,
+.employer-dashboard-chart {
+  min-width: 0;
+  padding: 20px;
+}
+
+.employer-form-card {
+  max-width: 900px;
+}
+
+.employer-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.employer-form-grid .form-field:last-child {
+  grid-column: 1 / -1;
+}
+
+.employer-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 5px;
+}
+
+.employer-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.employer-empty-state {
+  padding: 38px 20px;
+}
+
+.employer-applicant-filters {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(180px, 240px) auto;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 17px;
+}
+
+.employer-applicant-filters .form-field {
+  gap: 6px;
+}
+
+.employer-applicant-filters .form-field > span {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.employer-chart-canvas {
+  position: relative;
+  height: 360px;
+}
+
+.application-review-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(270px, 0.8fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.application-snapshot-card,
+.application-actions-card,
+.application-history-card {
+  min-width: 0;
+  padding: 20px;
+}
+
+.application-snapshot-card .officer-detail-list {
+  gap: 13px;
+}
+
+.application-status-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.application-status-actions form {
+  margin: 0;
+}
+
+.application-status-actions .button,
+.interview-open-button {
+  width: 100%;
+}
+
+.interview-open-button {
+  margin-top: 14px;
+}
+
+.scheduled-interview {
+  display: grid;
+  gap: 7px;
+  margin-top: 18px;
+  padding: 13px;
+  border: 1px solid var(--color-info-border);
+  border-radius: 10px;
+  background: var(--color-info-soft);
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.scheduled-interview strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--color-text);
+}
+
+.scheduled-interview p {
+  margin: 2px 0 0;
+  line-height: 1.55;
+}
+
+.application-history-card {
+  margin-top: 18px;
+}
+
+.status-history-timeline {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 4px 0 0;
+  list-style: none;
+}
+
+.status-history-timeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 17px minmax(0, 1fr);
+  gap: 11px;
+  padding-bottom: 20px;
+}
+
+.status-history-timeline li:not(:last-child)::after {
+  position: absolute;
+  top: 14px;
+  bottom: 1px;
+  left: 6px;
+  width: 1px;
+  background: var(--color-border);
+  content: "";
+}
+
+.status-history-marker {
+  z-index: 1;
+  width: 13px;
+  height: 13px;
+  margin-top: 2px;
+  border: 3px solid var(--color-primary-soft);
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+
+.status-history-timeline strong {
+  color: var(--color-text);
+  font-size: 12px;
+}
+
+.status-history-timeline p {
+  margin: 3px 0;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+}
+
+.status-history-timeline small {
+  color: var(--color-text-muted);
+  font-size: 10px;
+}
+
+.interview-dialog {
+  width: min(540px, calc(100vw - 32px));
+  max-width: 540px;
+  max-height: min(90vh, 760px);
+  padding: 24px;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-floating);
+}
+
+.interview-dialog::backdrop {
+  background: var(--color-overlay);
+}
+
+.interview-dialog .card-header {
+  align-items: flex-start;
+}
+
+.interview-dialog .card-header .icon-button {
+  flex: 0 0 auto;
+}
+
 .tag-list {
   display: flex;
   flex-wrap: wrap;
@@ -1760,7 +2024,8 @@ svg {
   }
 
   .officer-detail-grid,
-  .officer-chart-grid {
+  .officer-chart-grid,
+  .application-review-grid {
     grid-template-columns: 1fr;
   }
 
@@ -1849,6 +2114,24 @@ svg {
 
   .officer-user-filters {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .employer-applicant-filters,
+  .employer-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .employer-form-grid .form-field:last-child {
+    grid-column: auto;
+  }
+
+  .employer-applicant-filters .form-field:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .employer-row-actions {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
   .officer-user-filters .officer-search-field {

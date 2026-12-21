@@ -224,6 +224,25 @@
     });
   }
 
+  function initializeInterviewDialog() {
+    const dialog = document.querySelector('[data-interview-dialog]');
+    if (!dialog) {
+      return;
+    }
+
+    document.querySelectorAll('[data-interview-open]').forEach((button) => {
+      button.addEventListener('click', () => dialog.showModal());
+    });
+    dialog.querySelectorAll('[data-interview-cancel]').forEach((button) => {
+      button.addEventListener('click', () => dialog.close());
+    });
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) {
+        dialog.close();
+      }
+    });
+  }
+
   function debounce(fn, ms) {
     let timer;
     return function debounced() {
@@ -348,6 +367,7 @@
   initializeSidebar();
   initializePlaceholderNavigation();
   initializeConfirmationForms();
+  initializeInterviewDialog();
   initializeFlashToasts();
   initializeFormValidation();
   initializePasswordToggles();

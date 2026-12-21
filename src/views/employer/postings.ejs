@@ -1,0 +1,43 @@
+<section class="dashboard-heading">
+  <div>
+    <span class="eyebrow">EMPLOYER WORKSPACE</span>
+    <h1>My postings</h1>
+    <p>Manage your internship opportunities and review their applicants.</p>
+  </div>
+  <a class="button button-primary" href="/employer/postings/new"><i data-lucide="plus"></i>Create posting</a>
+</section>
+
+<% if (postings.length) { %>
+  <section class="card employer-table-card">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Posting</th><th>Positions</th><th>Closing date</th><th>Status</th><th>Applicants</th><th>Selected</th><th>Actions</th></tr></thead>
+        <tbody>
+          <% postings.forEach((posting) => { %>
+            <tr>
+              <td><strong><%= posting.title %></strong><small class="table-subtext"><%= posting.location %></small></td>
+              <td><%= posting.positions %></td>
+              <td><%= new Date(posting.closes_at).toLocaleDateString() %></td>
+              <td><span class="status-badge status-<%= posting.approval_status %>"><span class="status-dot"></span><%= posting.approval_status %></span></td>
+              <td><%= posting.applicantCount %></td>
+              <td><%= posting.selectedCount %></td>
+              <td>
+                <div class="employer-row-actions">
+                  <a class="button button-secondary button-small" href="/employer/postings/<%= posting.id %>/applicants">Applicants</a>
+                  <a class="button button-ghost button-small" href="/employer/postings/<%= posting.id %>/edit">Edit</a>
+                </div>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+<% } else { %>
+  <section class="card empty-state employer-empty-state">
+    <span class="empty-state-icon"><i data-lucide="briefcase-business"></i></span>
+    <h3>No postings yet</h3>
+    <p>Create an internship opportunity to start receiving applications.</p>
+    <a class="button button-primary" href="/employer/postings/new">Create a posting</a>
+  </section>
+<% } %>

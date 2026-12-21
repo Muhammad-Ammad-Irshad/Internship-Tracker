@@ -2,62 +2,50 @@
   <div>
     <span class="eyebrow">EMPLOYER OVERVIEW</span>
     <h1>Welcome back, <%= user.name %></h1>
-    <p>Manage your company presence and connect with emerging talent.</p>
+    <p>Track your internship postings, applicants, and placements.</p>
   </div>
-  <a class="button button-primary" href="#" data-placeholder-navigation><i data-lucide="plus"></i>Create a posting</a>
+  <a class="button button-primary" href="/employer/postings/new"><i data-lucide="plus"></i>Create a posting</a>
 </section>
 
-<section class="dashboard-grid stat-grid" aria-label="Employer statistics">
+<section class="dashboard-grid stat-grid stat-grid-five" aria-label="Employer statistics">
   <article class="stat-card">
     <div class="stat-card-top"><span class="stat-card-label">Active postings</span><span class="stat-card-icon"><i data-lucide="briefcase-business"></i></span></div>
-    <strong class="stat-card-value">0</strong><small class="stat-card-caption">Roles accepting applications</small>
+    <strong class="stat-card-value"><%= dashboardData.activePostings %></strong><small class="stat-card-caption">Approved and open</small>
   </article>
   <article class="stat-card">
-    <div class="stat-card-top"><span class="stat-card-label">Applicants</span><span class="stat-card-icon teal"><i data-lucide="users-round"></i></span></div>
-    <strong class="stat-card-value">0</strong><small class="stat-card-caption">Across all your postings</small>
+    <div class="stat-card-top"><span class="stat-card-label">Total applicants</span><span class="stat-card-icon teal"><i data-lucide="users-round"></i></span></div>
+    <strong class="stat-card-value"><%= dashboardData.totalApplicants %></strong><small class="stat-card-caption">Across all postings</small>
   </article>
   <article class="stat-card">
     <div class="stat-card-top"><span class="stat-card-label">Shortlisted</span><span class="stat-card-icon amber"><i data-lucide="user-round-check"></i></span></div>
-    <strong class="stat-card-value">0</strong><small class="stat-card-caption">Candidates to follow up with</small>
+    <strong class="stat-card-value"><%= dashboardData.shortlisted %></strong><small class="stat-card-caption">Awaiting next steps</small>
   </article>
   <article class="stat-card">
-    <div class="stat-card-top"><span class="stat-card-label">Company profile</span><span class="stat-card-icon green"><i data-lucide="building-2"></i></span></div>
-    <strong class="stat-card-value stat-card-value-label">Pending</strong><small class="stat-card-caption">Review by university staff</small>
+    <div class="stat-card-top"><span class="stat-card-label">Selected</span><span class="stat-card-icon green"><i data-lucide="badge-check"></i></span></div>
+    <strong class="stat-card-value"><%= dashboardData.selected %></strong><small class="stat-card-caption">Successful applicants</small>
+  </article>
+  <article class="stat-card">
+    <div class="stat-card-top"><span class="stat-card-label">Positions filled</span><span class="stat-card-icon"><i data-lucide="briefcase"></i></span></div>
+    <strong class="stat-card-value"><%= dashboardData.positionsFilled %> / <%= dashboardData.positionsTotal %></strong><small class="stat-card-caption"><%= dashboardData.positionsAvailable %> positions available</small>
   </article>
 </section>
 
-<section class="dashboard-grid dashboard-lower-grid">
-  <article class="card welcome-card">
-    <i class="welcome-icon" data-lucide="users-round"></i>
-    <span class="eyebrow eyebrow-on-gradient">GROW YOUR TEAM</span>
-    <h2>Meet the next generation of talent.</h2>
-    <p>Share meaningful opportunities and build a stronger pipeline of internship candidates.</p>
-    <a class="button" href="#" data-placeholder-navigation>Create a posting <i data-lucide="arrow-right"></i></a>
-  </article>
-  <article class="card">
-    <div class="card-header">
-      <div><h2 class="card-title">Company review</h2><p class="card-description">Your account onboarding</p></div>
-      <span class="status-badge status-submitted"><span class="status-dot"></span>Pending review</span>
-    </div>
-    <div class="role-detail">
-      <span class="role-detail-icon"><i data-lucide="building-2"></i></span>
-      <span class="role-detail-copy"><strong>Company profile</strong><small>Waiting for approval</small></span>
-    </div>
-    <div class="role-detail">
-      <span class="role-detail-icon"><i data-lucide="circle-check"></i></span>
-      <span class="role-detail-copy"><strong>Next step</strong><small>Complete your company details</small></span>
-    </div>
-  </article>
-</section>
-
-<section class="card dashboard-activity-card">
+<section class="card employer-dashboard-chart">
   <div class="card-header">
-    <div><h2 class="card-title">Recent applicants</h2><p class="card-description">Review candidates interested in your roles</p></div>
-    <a href="#" data-placeholder-navigation>View applicants</a>
+    <div><h2 class="card-title">Applicants per posting</h2><p class="card-description">Application totals across your opportunities</p></div>
+    <a href="/employer/postings">Manage postings</a>
   </div>
-  <div class="empty-state">
-    <span class="empty-state-icon"><i data-lucide="users-round"></i></span>
-    <h3>No applicants yet</h3>
-    <p>Once you publish an internship, candidate applications will appear here.</p>
-  </div>
+  <% if (dashboardData.applicantsPerPosting.labels.length) { %>
+    <div class="employer-chart-canvas"><canvas data-employer-applicant-chart aria-label="Applicants per posting"></canvas></div>
+  <% } else { %>
+    <div class="empty-state employer-empty-state">
+      <span class="empty-state-icon"><i data-lucide="chart-no-axes-column-increasing"></i></span>
+      <h3>No posting activity yet</h3>
+      <p>Applicant counts will appear here after you publish an opportunity.</p>
+    </div>
+  <% } %>
 </section>
+
+<script type="application/json" id="employer-chart-data"><%- chartDataJson %></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+<script src="/js/employer-dashboard.js" defer></script>

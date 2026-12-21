@@ -1,0 +1,118 @@
+<section class="dashboard-heading">
+  <div>
+    <span class="eyebrow">APPLICATION REVIEW</span>
+    <h1><%= application.snapshot.student_name || 'Student application' %></h1>
+    <p><%= application.internship.title %></p>
+  </div>
+  <a class="button button-secondary" href="/employer/postings/<%= application.internship_id %>/applicants"><i data-lucide="arrow-left"></i>Back to applicants</a>
+</section>
+
+<section class="application-review-grid">
+  <article class="card application-snapshot-card">
+    <div class="card-header">
+      <div><h2 class="card-title">Submitted profile snapshot</h2><p class="card-description">Read-only information captured when the application was submitted.</p></div>
+      <span class="status-badge status-<%= application.status.toLowerCase().replace(/ /g, '-') %>"><span class="status-dot"></span><%= application.status %></span>
+    </div>
+    <dl class="officer-detail-list">
+      <div><dt>Student</dt><dd><%= application.snapshot.student_name || '—' %></dd></div>
+      <div><dt>Email</dt><dd><%= application.snapshot.email || '—' %></dd></div>
+      <div><dt>Program</dt><dd><%= application.snapshot.program || '—' %></dd></div>
+      <div><dt>Semester</dt><dd><%= application.snapshot.semester || '—' %></dd></div>
+      <div><dt>CGPA</dt><dd><%= application.snapshot.cgpa || '—' %></dd></div>
+      <div><dt>Phone</dt><dd><%= application.snapshot.phone || '—' %></dd></div>
+      <div><dt>CV</dt><dd>
+        <% if (application.cv_snapshot_path) { %>
+          <a class="button button-secondary button-small" href="/employer/applications/<%= application.id %>/cv"><i data-lucide="download"></i><%= application.snapshot.cv_original_name || 'Download CV' %></a>
+        <% } else { %>No CV snapshot available<% } %>
+      </dd></div>
+      <div><dt>Submitted</dt><dd><%= application.snapshot.submitted_at ? new Date(application.snapshot.submitted_at).toLocaleString() : '—' %></dd></div>
+    </dl>
+    <h3 class="officer-detail-heading">Skills</h3>
+    <% if (application.snapshot.skills && application.snapshot.skills.length) { %>
+      <ul class="officer-skill-list"><% application.snapshot.skills.forEach((skill) => { %><li><%= skill %></li><% }); %></ul>
+    <% } else { %><p class="card-description">No skills listed.</p><% } %>
+  </article>
+
+  <aside class="card application-actions-card">
+    <div class="card-header"><div><h2 class="card-title">Next steps</h2><p class="card-description">Only available transitions are shown.</p></div></div>
+    <% if (validNextStatuses.length) { %>
+      <div class="application-status-actions">
+        <% validNextStatuses.forEach((status) => { %>
+          <% if (status === 'Rejected' || status === 'Selected') { %>
+            <form method="post" action="/employer/applications/<%= application.id %>/status" data-confirm-submit data-confirm-title="<%= status === 'Rejected' ? 'Reject applicant?' : 'Select applicant?' %>" data-confirm-message="<%= status === 'Rejected' ? 'This decision will be recorded in the application history.' : 'This selection will count toward the posting position limit.' %>" data-confirm-text="<%= status %>">
+              <input type="hidden" name="status" value="<%= status %>">
+              <button class="button <%= status === 'Rejected' ? 'button-danger' : 'button-primary' %>" type="submit"><%= status %></button>
+            </form>
+          <% } else { %>
+            <form method="post" action="/employer/applications/<%= application.id %>/status">
+              <input type="hidden" name="status" value="<%= status %>">
+              <button class="button button-secondary" type="submit"><%= status %></button>
+            </form>
+          <% } %>
+        <% }); %>
+      </div>
+    <% } else { %>
+      <p class="field-hint">This application is in a final status.</p>
+    <% } %>
+
+    <% if (application.status === 'Shortlisted' || (application.status === 'Interview Scheduled' && interview)) { %>
+      <button class="button button-primary interview-open-button" type="button" data-interview-open>
+        <i data-lucide="calendar-plus"></i><%= interview ? 'Reschedule interview' : 'Schedule interview' %>
+      </button>
+    <% } %>
+
+    <% if (interview) { %>
+      <div class="scheduled-interview">
+        <strong><i data-lucide="calendar-check"></i>Scheduled interview</strong>
+        <span><%= new Date(interview.scheduled_at).toLocaleString() %></span>
+        <span><%= interview.location_or_link %></span>
+        <% if (interview.notes) { %><p><%= interview.notes %></p><% } %>
+      </div>
+    <% } %>
+  </aside>
+</section>
+
+<section class="card application-history-card">
+  <div class="card-header"><div><h2 class="card-title">Status history</h2><p class="card-description">Status changes are recorded chronologically.</p></div></div>
+  <% if (application.statusHistory.length) { %>
+    <ol class="status-history-timeline">
+      <% application.statusHistory.forEach((entry) => { %>
+        <li>
+          <span class="status-history-marker"></span>
+          <div>
+            <strong><%= entry.to_status %></strong>
+            <p><% if (entry.from_status) { %><%= entry.from_status %> &rarr; <%= entry.to_status %><% } else { %>Application submitted<% } %></p>
+            <small><%= entry.actor ? entry.actor.name : 'System' %> · <%= new Date(entry.created_at).toLocaleString() %></small>
+          </div>
+        </li>
+      <% }); %>
+    </ol>
+  <% } else { %>
+    <p class="card-description">No status history is available.</p>
+  <% } %>
+</section>
+
+<dialog class="interview-dialog" data-interview-dialog aria-labelledby="interview-dialog-title">
+  <form method="post" action="/employer/applications/<%= application.id %>/interview" class="form-grid" data-validate-form>
+    <div class="card-header">
+      <div><h2 class="card-title" id="interview-dialog-title"><%= interview ? 'Reschedule interview' : 'Schedule interview' %></h2><p class="card-description">Choose a future date and time.</p></div>
+      <button class="icon-button" type="button" data-interview-cancel aria-label="Close dialog"><i data-lucide="x"></i></button>
+    </div>
+    <label class="form-field">
+      <span>Date and time</span>
+      <input type="datetime-local" name="scheduledAt" value="<%= interviewDateValue %>" required>
+    </label>
+    <label class="form-field">
+      <span>Location or meeting link</span>
+      <input type="text" name="locationOrLink" maxlength="255" value="<%= interview ? interview.location_or_link : '' %>" required>
+    </label>
+    <label class="form-field">
+      <span>Notes</span>
+      <textarea name="notes" maxlength="5000" rows="4"><%= interview ? interview.notes || '' : '' %></textarea>
+    </label>
+    <div class="employer-form-actions">
+      <button class="button button-secondary" type="button" data-interview-cancel>Cancel</button>
+      <button class="button button-primary" type="submit"><%= interview ? 'Save new time' : 'Schedule interview' %></button>
+    </div>
+  </form>
+</dialog>
