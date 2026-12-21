@@ -10,6 +10,7 @@ const routes = require('./routes');
 const createSessionMiddleware = require('./config/session');
 const { sequelize } = require('./models');
 const { closeSessionPool } = createSessionMiddleware;
+const { AppError } = require('./errors/AppError');
 
 function createApp(options = {}) {
   const app = express();
@@ -56,7 +57,11 @@ function createApp(options = {}) {
       return next(error);
     }
     console.error(error);
-    return res.status(500).render('errors/500');
+    const statusCode = error instanceof AppError ? error.statusCode : 500;
+    const message = error instanceof AppError
+      ? error.message
+      : 'An unexpected error occurred. Please try again later.';
+    return res.status(statusCode).render('errors/500', { errorMessage: message });
   });
 
   return app;

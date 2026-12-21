@@ -7,9 +7,14 @@ const session = require('express-session');
 const request = require('supertest');
 const app = require('../src/app');
 const authService = require('../src/services/authService');
+const { ValidationError } = require('../src/errors/AppError');
 
 afterAll(async () => {
   await app.close();
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
 });
 
 describe('authentication routes', () => {
@@ -77,5 +82,19 @@ describe('authentication routes', () => {
       .expect(302)
       .expect('Location', '/');
     await agent.get('/officer/dashboard').expect(403).expect(/Access denied/);
+  });
+
+  test('uses the status and message from an AppError', async () => {
+    authService.authenticateUser.mockRejectedValue(
+      new ValidationError('Invalid account details.')
+    );
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+
+    await request(testApp)
+      .post('/login')
+      .type('form')
+      .send({ email: 'student@example.com', password: 'valid123' })
+      .expect(400)
+      .expect(/Invalid account details\./);
   });
 });
