@@ -3,7 +3,11 @@ jest.mock('fs/promises', () => ({
 }));
 
 jest.mock('../src/models', () => ({
-  Application: { findAll: jest.fn(), findByPk: jest.fn() },
+  Application: {
+    findAll: jest.fn(),
+    findAndCountAll: jest.fn(),
+    findByPk: jest.fn()
+  },
   Company: { findOne: jest.fn() },
   Interview: {},
   Internship: { create: jest.fn(), findAll: jest.fn(), findByPk: jest.fn() },
@@ -26,7 +30,7 @@ const {
   sequelize
 } = require('../src/models');
 const applicationService = require('../src/services/applicationService');
-const { ForbiddenError } = require('../src/errors/AppError');
+const { ForbiddenError, ValidationError } = require('../src/errors/AppError');
 const employerService = require('../src/services/employerService');
 
 const transaction = { LOCK: { UPDATE: 'UPDATE' } };
@@ -162,21 +166,37 @@ describe('employerService applicant and application operations', () => {
   test('loads applicants with a status and student-name filter', async () => {
     Internship.findByPk.mockResolvedValue({ id: 11, company: { user_id: 7 } });
     const applications = [{ id: 21 }];
-    Application.findAll.mockResolvedValue(applications);
+    Application.findAndCountAll.mockResolvedValue({ rows: applications, count: 31 });
 
     await expect(employerService.getApplicants(7, 11, {
       status: 'Shortlisted',
-      search: 'Taylor'
-    })).resolves.toBe(applications);
+      search: 'Taylor',
+      page: 2
+    })).resolves.toEqual({
+      applications,
+      count: 31,
+      page: 2,
+      pageSize: 25,
+      totalPages: 2
+    });
 
-    expect(Application.findAll).toHaveBeenCalledWith(expect.objectContaining({
+    expect(Application.findAndCountAll).toHaveBeenCalledWith(expect.objectContaining({
       where: { internship_id: 11, status: 'Shortlisted' },
+      limit: 25,
+      offset: 25,
       include: [expect.objectContaining({
         as: 'student',
         required: true,
         where: { name: { [require('sequelize').Op.iLike]: '%Taylor%' } }
       })]
     }));
+  });
+
+  test('rejects an invalid applicant page', async () => {
+    Internship.findByPk.mockResolvedValue({ id: 11, company: { user_id: 7 } });
+
+    await expect(employerService.getApplicants(7, 11, { page: 0 }))
+      .rejects.toBeInstanceOf(ValidationError);
   });
 
   test('returns an application and only employer-available transitions', async () => {

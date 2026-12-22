@@ -7,6 +7,7 @@ jest.mock('fs/promises', () => ({
 jest.mock('../src/models', () => ({
   Application: {
     findAll: jest.fn(),
+    findAndCountAll: jest.fn(),
     findByPk: jest.fn()
   },
   Company: {},
@@ -122,15 +123,34 @@ test('getCvDownload resolves the student-owned CV under uploads/cvs', async () =
 });
 
 test('getApplications returns application history and withdrawal availability', async () => {
-  Application.findAll.mockResolvedValue([
-    applicationRecord({ id: 2, status: 'Submitted', statusHistory: [], interviews: [] }),
-    applicationRecord({ id: 1, status: 'Selected', statusHistory: [], interviews: [] })
-  ]);
+  Application.findAndCountAll.mockResolvedValue({
+    rows: [
+      applicationRecord({ id: 2, status: 'Submitted', statusHistory: [], interviews: [] }),
+      applicationRecord({ id: 1, status: 'Selected', statusHistory: [], interviews: [] })
+    ],
+    count: 21
+  });
 
-  await expect(studentService.getApplications(12)).resolves.toEqual([
-    expect.objectContaining({ id: 2, canWithdraw: true }),
-    expect.objectContaining({ id: 1, canWithdraw: false })
-  ]);
+  await expect(studentService.getApplications(12, { page: 2 })).resolves.toEqual({
+    applications: [
+      expect.objectContaining({ id: 2, canWithdraw: true }),
+      expect.objectContaining({ id: 1, canWithdraw: false })
+    ],
+    count: 21,
+    page: 2,
+    pageSize: 20,
+    totalPages: 2
+  });
+  expect(Application.findAndCountAll).toHaveBeenCalledWith(expect.objectContaining({
+    where: { student_id: 12 },
+    limit: 20,
+    offset: 20
+  }));
+});
+
+test('getApplications rejects an invalid page', async () => {
+  await expect(studentService.getApplications(12, { page: 0 }))
+    .rejects.toBeInstanceOf(ValidationError);
 });
 
 test('getApplicationDetails conceals another student application', async () => {

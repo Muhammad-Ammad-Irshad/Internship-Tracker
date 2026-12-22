@@ -156,6 +156,13 @@ afterAll(async () => {
 });
 
 describe('student routes', () => {
+  test('validates the student application page query', async () => {
+    await agent
+      .get('/student/applications?page=0')
+      .expect(302)
+      .expect('Location', '/student/applications');
+  });
+
   test('requires the student role for student pages', async () => {
     const employerAgent = await loginAs(employer);
     await employerAgent.get('/student/profile').expect(403);

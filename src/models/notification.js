@@ -26,5 +26,8 @@ module.exports = (sequelize, DataTypes) => sequelize.define('Notification', {
 }, {
   tableName: 'notifications',
   underscored: true,
-  timestamps: false
+  timestamps: false,
+  indexes: [{
+    fields: ['user_id', 'is_read']
+  }]
 });

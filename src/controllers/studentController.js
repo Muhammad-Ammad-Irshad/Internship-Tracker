@@ -131,8 +131,13 @@ function apply(req, res, next) {
 }
 
 async function showApplications(req, res) {
-  const applications = await studentService.getApplications(req.session.user.id);
-  return res.render('student/applications', { applications });
+  if (redirectIfInvalid(req, res, '/student/applications')) {
+    return undefined;
+  }
+  const results = await studentService.getApplications(req.session.user.id, {
+    page: req.query.page ? Number(req.query.page) : 1
+  });
+  return res.render('student/applications', results);
 }
 
 async function showApplicationDetails(req, res) {

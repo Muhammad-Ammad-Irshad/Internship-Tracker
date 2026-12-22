@@ -117,6 +117,13 @@ afterAll(async () => {
 });
 
 describe('employer routes', () => {
+  test('validates the applicant page query', async () => {
+    await agent
+      .get(`/employer/postings/${internship.id}/applicants?page=0`)
+      .expect(302)
+      .expect('Location', `/employer/postings/${internship.id}/applicants`);
+  });
+
   test('renders company, dashboard, posting, applicant, and application pages', async () => {
     await agent
       .get('/employer/company')

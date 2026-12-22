@@ -65,3 +65,15 @@
     <a class="button button-primary" href="/student/internships">Browse internships</a>
   </section>
 <% } %>
+
+<% if (totalPages > 1) { %>
+  <nav class="officer-pagination" aria-label="Application result pages">
+    <% if (page > 1) { %>
+      <a class="button button-secondary button-small" href="/student/applications?page=<%= page - 1 %>">Previous</a>
+    <% } %>
+    <span>Page <%= page %> of <%= totalPages %></span>
+    <% if (page < totalPages) { %>
+      <a class="button button-secondary button-small" href="/student/applications?page=<%= page + 1 %>">Next</a>
+    <% } %>
+  </nav>
+<% } %>

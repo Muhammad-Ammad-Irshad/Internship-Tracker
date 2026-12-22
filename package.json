@@ -9,13 +9,16 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "lint": "eslint src tests",
+    "lint": "eslint src tests scripts",
     "test": "jest --runInBand",
     "docker:up": "docker compose up --build",
     "docker:down": "docker compose down",
     "migrate": "sequelize-cli db:migrate",
     "migrate:test": "sequelize-cli db:migrate --env test",
-    "seed": "sequelize-cli db:seed:all"
+    "migrate:perf": "sequelize-cli db:migrate --env performance",
+    "seed": "sequelize-cli db:seed:all",
+    "seed:large": "node scripts/seedLarge.js",
+    "perf": "node scripts/perfCheck.js"
   },
   "jest": {
     "setupFiles": [

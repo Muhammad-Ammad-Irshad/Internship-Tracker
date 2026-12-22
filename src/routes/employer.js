@@ -73,7 +73,12 @@ const applicantFilterValidation = [
     .optional({ checkFalsy: true })
     .trim()
     .isLength({ max: 100 })
-    .withMessage('Applicant search must be 100 characters or fewer.')
+    .withMessage('Applicant search must be 100 characters or fewer.'),
+  query('page')
+    .optional({ checkFalsy: true })
+    .isInt({ min: 1 })
+    .withMessage('Page must be a positive integer.')
+    .toInt()
 ];
 const applicationStatusValidation = [
   body('status')

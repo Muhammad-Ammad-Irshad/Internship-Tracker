@@ -40,5 +40,8 @@ module.exports = (sequelize, DataTypes) => sequelize.define('StatusHistory', {
   underscored: true,
   timestamps: true,
   createdAt: 'created_at',
-  updatedAt: false
+  updatedAt: false,
+  indexes: [{
+    fields: ['application_id']
+  }]
 });

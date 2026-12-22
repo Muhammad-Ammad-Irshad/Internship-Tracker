@@ -70,6 +70,13 @@ const internshipSearchValidation = [
     .withMessage('Page must be a positive integer.')
     .toInt()
 ];
+const applicationPageValidation = [
+  query('page')
+    .optional({ checkFalsy: true })
+    .isInt({ min: 1 })
+    .withMessage('Page must be a positive integer.')
+    .toInt()
+];
 
 router.get('/dashboard', studentController.showDashboard);
 router.get('/profile', studentController.showProfile);
@@ -79,7 +86,7 @@ router.get('/internships', internshipSearchValidation, studentController.showInt
 router.get('/internships/search', internshipSearchValidation, studentController.searchInternships);
 router.get('/internships/:internshipId', internshipIdValidation, studentController.showInternshipDetails);
 router.post('/internships/:internshipId/apply', internshipIdValidation, studentController.apply);
-router.get('/applications', studentController.showApplications);
+router.get('/applications', applicationPageValidation, studentController.showApplications);
 router.get('/applications/:applicationId', applicationIdValidation, studentController.showApplicationDetails);
 router.post('/applications/:applicationId/withdraw', applicationIdValidation, studentController.withdrawApplication);
 

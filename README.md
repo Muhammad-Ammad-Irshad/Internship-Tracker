@@ -82,3 +82,21 @@ run Jest:
 npm run migrate:test
 npm test
 ```
+
+### Performance check
+
+The performance tools use a separate PostgreSQL database (`internship_perf` by
+default), never the configured development or test database. Set `DB_NAME_PERF`
+to another isolated database name if needed, create that database, then apply its
+migrations and seed the repeatable 3,000-application dataset:
+
+```sh
+npm run migrate:perf
+npm run seed:large
+npm run perf
+```
+
+`seed:large` truncates only the configured performance database before reseeding.
+The benchmark starts a temporary app server, signs in as seeded student, employer,
+and officer accounts, and makes 20 requests per endpoint. Results and machine
+details are recorded in [docs/performance-results.md](docs/performance-results.md).

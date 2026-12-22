@@ -17,6 +17,7 @@ const applicationService = require('./applicationService');
 
 const projectRoot = path.resolve(__dirname, '..', '..');
 const snapshotRoot = path.resolve(projectRoot, 'uploads', 'snapshots');
+const APPLICANTS_PER_PAGE = 25;
 
 function assertId(id, label) {
   if (!Number.isInteger(id) || id < 1) {
@@ -244,15 +245,22 @@ async function updatePosting(employerId, internshipId, postingData) {
  *
  * @param {number} employerId - Authenticated employer's user ID.
  * @param {number} internshipId - Owned internship ID.
- * @param {{status?: string, search?: string}} [filters] - Optional applicant filters.
- * @returns {Promise<object[]>} Applicant applications with student profile data.
- * @throws {ValidationError} If a filter is invalid.
+ * @param {{status?: string, search?: string, page?: number}} [filters] - Applicant filters and requested page.
+ * @returns {Promise<{applications: object[], count: number, page: number, pageSize: number, totalPages: number}>} The requested applicant page.
+ * @throws {ValidationError} If a filter or page is invalid.
  * @throws {NotFoundError} If the posting does not exist.
  * @throws {import('../errors/AppError').ForbiddenError} If another employer owns the posting.
  */
-async function getApplicants(employerId, internshipId, { status = '', search = '' } = {}) {
+async function getApplicants(
+  employerId,
+  internshipId,
+  { status = '', search = '', page = 1 } = {}
+) {
   assertId(employerId, 'Employer ID');
   await getOwnedInternship(employerId, internshipId);
+  if (!Number.isInteger(page) || page < 1) {
+    throw new ValidationError('Page must be a positive integer.');
+  }
   if (status && !STATUSES.includes(status)) {
     throw new ValidationError('Choose a valid application status.');
   }
@@ -267,7 +275,7 @@ async function getApplicants(employerId, internshipId, { status = '', search = '
   const studentSearch = search.trim()
     ? { name: { [Op.iLike]: `%${search.trim()}%` } }
     : undefined;
-  return Application.findAll({
+  const { rows, count } = await Application.findAndCountAll({
     where,
     include: [{
       model: User,
@@ -282,8 +290,18 @@ async function getApplicants(employerId, internshipId, { status = '', search = '
         required: false
       }]
     }],
-    order: [['id', 'DESC']]
+    order: [['id', 'DESC']],
+    limit: APPLICANTS_PER_PAGE,
+    offset: (page - 1) * APPLICANTS_PER_PAGE,
+    distinct: true
   });
+  return {
+    applications: rows,
+    count,
+    page,
+    pageSize: APPLICANTS_PER_PAGE,
+    totalPages: Math.max(1, Math.ceil(count / APPLICANTS_PER_PAGE))
+  };
 }
 
 async function findOwnedApplication(employerId, applicationId, includeDetails) {

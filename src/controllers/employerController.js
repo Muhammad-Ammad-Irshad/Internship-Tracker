@@ -153,17 +153,21 @@ async function showApplicants(req, res) {
   }
   const filters = {
     status: req.query.status || '',
-    search: req.query.search || ''
+    search: req.query.search || '',
+    page: req.query.page ? Number(req.query.page) : 1
   };
-  const applications = await employerService.getApplicants(
+  const applicantResults = await employerService.getApplicants(
     req.session.user.id,
     req.internship.id,
     filters
   );
   return res.render('employer/applicants', {
+    ...applicantResults,
     internship: req.internship,
-    applications,
-    filters
+    filters: {
+      status: filters.status,
+      search: filters.search
+    }
   });
 }
 

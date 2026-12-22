@@ -17,6 +17,7 @@ const applicationService = require('./applicationService');
 
 const projectRoot = path.resolve(__dirname, '..', '..');
 const cvsRoot = path.resolve(projectRoot, 'uploads', 'cvs');
+const APPLICATIONS_PER_PAGE = 20;
 
 function assertId(id, label) {
   if (!Number.isInteger(id) || id < 1) {
@@ -275,17 +276,30 @@ async function getCvDownload(studentId) {
  * List the student's applications with company, history, and interview details.
  *
  * @param {number} studentId - Authenticated student's user ID.
- * @returns {Promise<object[]>} Applications in newest-submission order.
- * @throws {ValidationError} If the student ID is invalid.
+ * @param {{page?: number}} [options] - Requested result page.
+ * @returns {Promise<{applications: object[], count: number, page: number, pageSize: number, totalPages: number}>} The requested application page.
+ * @throws {ValidationError} If the student ID or page is invalid.
  */
-async function getApplications(studentId) {
+async function getApplications(studentId, { page = 1 } = {}) {
   assertId(studentId, 'Student ID');
-  const applications = await Application.findAll({
+  if (!Number.isInteger(page) || page < 1) {
+    throw new ValidationError('Page must be a positive integer.');
+  }
+  const { rows, count } = await Application.findAndCountAll({
     where: { student_id: studentId },
     include: applicationIncludes(),
-    order: [['id', 'DESC']]
+    order: [['id', 'DESC']],
+    limit: APPLICATIONS_PER_PAGE,
+    offset: (page - 1) * APPLICATIONS_PER_PAGE,
+    distinct: true
   });
-  return applications.map(presentApplication);
+  return {
+    applications: rows.map(presentApplication),
+    count,
+    page,
+    pageSize: APPLICATIONS_PER_PAGE,
+    totalPages: Math.max(1, Math.ceil(count / APPLICATIONS_PER_PAGE))
+  };
 }
 
 /**

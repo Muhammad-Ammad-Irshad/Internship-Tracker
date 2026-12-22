@@ -45,5 +45,11 @@ module.exports = (sequelize, DataTypes) => sequelize.define('Internship', {
 }, {
   tableName: 'internships',
   underscored: true,
-  timestamps: false
+  timestamps: false,
+  indexes: [{
+    fields: ['company_id']
+  }, {
+    fields: ['required_skills'],
+    using: 'gin'
+  }]
 });
