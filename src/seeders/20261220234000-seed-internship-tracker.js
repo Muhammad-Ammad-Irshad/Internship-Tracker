@@ -5,8 +5,10 @@ const {
   Company,
   Internship,
   StudentProfile,
-  User
+  User,
+  sequelize
 } = require('../models');
+const { assertSafeDatabaseConnection } = require('../utils/databaseSafety');
 
 const passwordByRole = {
   officer: 'Officer@123',
@@ -125,11 +127,20 @@ const students = [
   { name: 'Zara Hussain', email: 'zara.hussain@student.university.edu', program: 'Data Science', semester: 5, cgpa: 3.91, skills: ['Python', 'Machine Learning', 'Excel'] },
   { name: 'Daniyal Shah', email: 'daniyal.shah@student.university.edu', program: 'Computer Science', semester: 7, cgpa: 3.42, skills: ['C++', 'Algorithms', 'Git'] },
   { name: 'Noor Fatima', email: 'noor.fatima@student.university.edu', program: 'Information Technology', semester: 6, cgpa: 3.78, skills: ['Figma', 'HTML', 'CSS'] },
-  { name: 'Saad Iqbal', email: 'saad.iqbal@student.university.edu', program: 'Software Engineering', semester: 4, cgpa: 3.26, skills: ['JavaScript', 'React Native', 'Git'] }
+  { name: 'Saad Iqbal', email: 'saad.iqbal@student.university.edu', program: 'Software Engineering', semester: 4, cgpa: 3.26, skills: ['JavaScript', 'React Native', 'Git'] },
+  { name: 'Maddy Student', email: 'maddy@student.university.edu', program: 'Computer Science', semester: 6, cgpa: 3.5, skills: ['JavaScript', 'Node.js', 'PostgreSQL'] }
 ];
 
 module.exports = {
   async up(queryInterface) {
+    const queryDatabase = await assertSafeDatabaseConnection(
+      queryInterface.sequelize,
+      'demo seeder'
+    );
+    const modelDatabase = await assertSafeDatabaseConnection(sequelize, 'demo seeder models');
+    if (modelDatabase !== queryDatabase) {
+      throw new Error('Refusing demo seeder: model and seeder database connections do not match.');
+    }
     const transaction = await queryInterface.sequelize.transaction();
 
     try {
@@ -178,7 +189,12 @@ module.exports = {
         const student = await User.create({
           name: studentData.name,
           email: studentData.email,
-          password_hash: await bcrypt.hash(passwordByRole.student, 12),
+          password_hash: await bcrypt.hash(
+            studentData.email === 'maddy@student.university.edu'
+              ? 'maddy123'
+              : passwordByRole.student,
+            12
+          ),
           role: 'student'
         }, { transaction });
 
@@ -200,6 +216,14 @@ module.exports = {
   },
 
   async down(queryInterface) {
+    const queryDatabase = await assertSafeDatabaseConnection(
+      queryInterface.sequelize,
+      'demo seeder rollback'
+    );
+    const modelDatabase = await assertSafeDatabaseConnection(sequelize, 'demo seeder rollback models');
+    if (modelDatabase !== queryDatabase) {
+      throw new Error('Refusing demo seeder rollback: database connections do not match.');
+    }
     const transaction = await queryInterface.sequelize.transaction();
 
     try {

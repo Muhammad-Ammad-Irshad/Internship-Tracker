@@ -7,6 +7,7 @@ const {
   User,
   sequelize
 } = require('../src/models');
+const { assertSafeDatabaseConnection } = require('../src/utils/databaseSafety');
 const { ValidationError } = require('../src/errors/AppError');
 const dashboardService = require('../src/services/dashboardService');
 
@@ -22,6 +23,7 @@ const tables = [
 ];
 
 async function clearDashboardData() {
+  await assertSafeDatabaseConnection(sequelize, 'dashboard service test cleanup');
   await sequelize.query(`TRUNCATE TABLE ${tables.join(', ')} RESTART IDENTITY CASCADE`);
 }
 
@@ -64,9 +66,11 @@ async function createApplication(student, internship, status, submittedAt) {
 let fixture;
 
 beforeAll(async () => {
-  if (sequelize.config.database !== 'internship_test') {
-    throw new Error('Dashboard service integration tests require the internship_test database.');
+  const databaseName = process.env.DB_NAME_TEST || 'internship_test';
+  if (sequelize.config.database !== databaseName) {
+    throw new Error('Dashboard service integration tests must use DB_NAME_TEST.');
   }
+  await assertSafeDatabaseConnection(sequelize, 'dashboard service integration tests');
   await sequelize.authenticate();
   const existingTables = await sequelize.getQueryInterface().showAllTables();
   const missingTables = tables

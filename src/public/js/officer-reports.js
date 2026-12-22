@@ -5,13 +5,7 @@
   }
 
   const report = JSON.parse(dataElement.textContent);
-  const textColor = getComputedStyle(document.documentElement)
-    .getPropertyValue('--color-text-muted')
-    .trim();
-  const borderColor = getComputedStyle(document.documentElement)
-    .getPropertyValue('--color-border')
-    .trim();
-  const palette = ['#5667e8', '#11a6a0', '#f4a340', '#5aaf7a', '#a16be0', '#e36c83', '#8492a6'];
+  const charts = [];
 
   function chartContext(type) {
     const canvas = document.querySelector(`[data-chart="${type}"]`);
@@ -20,13 +14,13 @@
 
   const statusContext = chartContext('status');
   if (statusContext) {
-    new window.Chart(statusContext, {
+    const chart = new window.Chart(statusContext, {
       type: 'doughnut',
       data: {
         labels: report.applicationsPerStatus.labels,
         datasets: [{
           data: report.applicationsPerStatus.values,
-          backgroundColor: palette,
+          backgroundColor: [],
           borderWidth: 0
         }]
       },
@@ -35,23 +29,25 @@
         plugins: {
           legend: {
             position: 'bottom',
-            labels: { color: textColor, padding: 16 }
+            labels: { padding: 16 }
           }
-        }
+        },
+        tooltip: { borderWidth: 1 }
       }
     });
+    charts.push({ chart, type: 'status' });
   }
 
   const companyContext = chartContext('company');
   if (companyContext) {
-    new window.Chart(companyContext, {
+    const chart = new window.Chart(companyContext, {
       type: 'bar',
       data: {
         labels: report.selectedStudentsPerCompany.labels,
         datasets: [{
           label: 'Selected students',
           data: report.selectedStudentsPerCompany.values,
-          backgroundColor: palette[0],
+          backgroundColor: '',
           borderRadius: 6
         }]
       },
@@ -61,30 +57,31 @@
         scales: {
           x: {
             beginAtZero: true,
-            ticks: { precision: 0, color: textColor },
-            grid: { color: borderColor }
+            ticks: { precision: 0 },
+            grid: {}
           },
           y: {
-            ticks: { color: textColor },
+            ticks: {},
             grid: { display: false }
           }
         },
-        plugins: { legend: { display: false } }
+        plugins: { legend: { display: false }, tooltip: { borderWidth: 1 } }
       }
     });
+    charts.push({ chart, type: 'company' });
   }
 
   const weekContext = chartContext('week');
   if (weekContext) {
-    new window.Chart(weekContext, {
+    const chart = new window.Chart(weekContext, {
       type: 'line',
       data: {
         labels: report.applicationsPerWeek.labels,
         datasets: [{
           label: 'Applications',
           data: report.applicationsPerWeek.values,
-          borderColor: palette[0],
-          backgroundColor: 'rgba(86, 103, 232, 0.13)',
+          borderColor: '',
+          backgroundColor: '',
           fill: true,
           tension: 0.3
         }]
@@ -93,16 +90,58 @@
         maintainAspectRatio: false,
         scales: {
           x: {
-            ticks: { color: textColor },
+            ticks: {},
             grid: { display: false }
           },
           y: {
             beginAtZero: true,
-            ticks: { precision: 0, color: textColor },
-            grid: { color: borderColor }
+            ticks: { precision: 0 },
+            grid: {}
           }
         }
       }
     });
+    charts.push({ chart, type: 'week' });
   }
+
+  function updateChartTheme() {
+    const styles = getComputedStyle(document.documentElement);
+    const palette = Array.from({ length: 6 }, (_, index) =>
+      styles.getPropertyValue(`--chart-color-${index + 1}`).trim());
+    const textColor = styles.getPropertyValue('--text-muted').trim();
+    const text = styles.getPropertyValue('--text').trim();
+    const surface = styles.getPropertyValue('--surface-elevated').trim();
+    const border = styles.getPropertyValue('--border').trim();
+
+    charts.forEach(({ chart, type }) => {
+      chart.options.plugins.tooltip.backgroundColor = surface;
+      chart.options.plugins.tooltip.titleColor = text;
+      chart.options.plugins.tooltip.bodyColor = text;
+      chart.options.plugins.tooltip.borderColor = border;
+      if (chart.options.plugins.legend.labels) {
+        chart.options.plugins.legend.labels.color = textColor;
+      }
+      if (chart.options.scales) {
+        Object.values(chart.options.scales).forEach((scale) => {
+          scale.ticks.color = textColor;
+          if (scale.grid.display !== false) {
+            scale.grid.color = styles.getPropertyValue('--chart-grid').trim();
+          }
+        });
+      }
+      if (type === 'status') {
+        chart.data.datasets[0].backgroundColor = report.applicationsPerStatus.values.map((value, index) =>
+          palette[index % palette.length]);
+      } else if (type === 'company') {
+        chart.data.datasets[0].backgroundColor = palette[1];
+      } else {
+        chart.data.datasets[0].borderColor = palette[1];
+        chart.data.datasets[0].backgroundColor = styles.getPropertyValue('--chart-fill').trim();
+      }
+      chart.update('none');
+    });
+  }
+
+  updateChartTheme();
+  document.addEventListener('internship-theme-change', updateChartTheme);
 }());

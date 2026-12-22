@@ -13,6 +13,7 @@ const {
   StudentProfile,
   User
 } = require('../src/models');
+const { assertSafeDatabaseConnection } = require('../src/utils/databaseSafety');
 const { ConflictError, ForbiddenError, ValidationError } = require('../src/errors/AppError');
 const applicationService = require('../src/services/applicationService');
 
@@ -31,6 +32,7 @@ const applicationTables = [
 let temporaryDirectories = [];
 
 async function truncateApplicationTables() {
+  await assertSafeDatabaseConnection(sequelize, 'application service test cleanup');
   await sequelize.query(
     `TRUNCATE TABLE ${applicationTables.join(', ')} RESTART IDENTITY CASCADE`
   );

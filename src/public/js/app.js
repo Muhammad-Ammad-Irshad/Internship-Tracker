@@ -20,12 +20,12 @@
       theme = 'light';
     }
 
-    root.dataset.theme = theme;
+    applyTheme(theme);
     document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
       button.setAttribute('aria-pressed', String(theme === 'dark'));
       button.addEventListener('click', () => {
         const nextTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-        root.dataset.theme = nextTheme;
+        applyTheme(nextTheme);
         button.setAttribute('aria-pressed', String(nextTheme === 'dark'));
         try {
           window.localStorage.setItem('internship-tracker-theme', nextTheme);
@@ -34,6 +34,15 @@
         }
       });
     });
+  }
+
+  function applyTheme(theme) {
+    root.dataset.theme = theme;
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor) {
+      themeColor.content = getComputedStyle(root).getPropertyValue('--bg').trim();
+    }
+    document.dispatchEvent(new CustomEvent('internship-theme-change', { detail: { theme } }));
   }
 
   function removeToast(toast) {

@@ -12,7 +12,11 @@ const base = {
 
 module.exports = {
   development: { ...base, database: process.env.DB_NAME },
-  test: { ...base, database: process.env.DB_NAME_TEST || 'internship_test', logging: false },
+  test: {
+    ...base,
+    database: process.env.DB_NAME_TEST || 'internship_test',
+    logging: false
+  },
   production: { ...base, database: process.env.DB_NAME, logging: false },
   performance: {
     ...base,

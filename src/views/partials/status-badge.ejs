@@ -7,7 +7,26 @@
     'Interview Scheduled': 'status-interview-scheduled',
     'Selected': 'status-selected',
     'Rejected': 'status-rejected',
-    'Withdrawn': 'status-withdrawn'
+    'Withdrawn': 'status-withdrawn',
+    'approved': 'status-approved',
+    'pending': 'status-pending',
+    'rejected': 'status-rejected',
+    'Active': 'status-approved',
+    'Inactive': 'status-rejected'
+  };
+  const badgeIcons = {
+    'Submitted': 'send',
+    'Under Review': 'eye',
+    'Shortlisted': 'list-checks',
+    'Interview Scheduled': 'calendar-clock',
+    'Selected': 'circle-check',
+    'Rejected': 'x',
+    'Withdrawn': 'undo-2',
+    'approved': 'check',
+    'pending': 'clock-3',
+    'rejected': 'x',
+    'Active': 'user-round-check',
+    'Inactive': 'x'
   };
 %>
-<span class="status-badge <%= badgeClasses[label] || 'status-submitted' %>"><span class="status-dot"></span><%= label %></span>
+<span class="status-badge <%= badgeClasses[label] || 'status-submitted' %>"><span class="status-dot"></span><i class="status-icon" data-lucide="<%= badgeIcons[label] || 'circle-dot' %>"></i><%= label %></span>

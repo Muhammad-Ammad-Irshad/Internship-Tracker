@@ -5,6 +5,14 @@ const configs = require('./config');
 
 const environment = process.env.NODE_ENV || 'development';
 const databaseConfig = configs[environment];
+const secureCookieSetting = process.env.SESSION_COOKIE_SECURE;
+if (secureCookieSetting !== undefined
+  && !['true', 'false'].includes(secureCookieSetting)) {
+  throw new Error('SESSION_COOKIE_SECURE must be either true or false.');
+}
+const secureCookie = secureCookieSetting === undefined
+  ? environment === 'production'
+  : secureCookieSetting === 'true';
 const PgSessionStore = connectPgSimple(session);
 const pool = new Pool({
   user: databaseConfig.username,
@@ -31,7 +39,7 @@ function createSessionMiddleware(store) {
     cookie: {
       httpOnly: true,
       sameSite: 'lax',
-      secure: environment === 'production',
+      secure: secureCookie,
       maxAge: 24 * 60 * 60 * 1000
     }
   });

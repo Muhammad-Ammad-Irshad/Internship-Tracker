@@ -2,6 +2,7 @@ const { execFileSync } = require('child_process');
 const path = require('path');
 const { randomUUID } = require('crypto');
 const { User, sequelize } = require('../src/models');
+const { assertSafeDatabaseConnection } = require('../src/utils/databaseSafety');
 
 const projectRoot = path.resolve(__dirname, '..');
 
@@ -10,9 +11,11 @@ afterAll(async () => {
 });
 
 test('data created before a process restart is available to the restarted application', async () => {
-  if (sequelize.config.database !== 'internship_test') {
-    throw new Error('Persistence integration tests require the internship_test database.');
+  const databaseName = process.env.DB_NAME_TEST || 'internship_test';
+  if (sequelize.config.database !== databaseName) {
+    throw new Error('Persistence integration tests must use DB_NAME_TEST.');
   }
+  await assertSafeDatabaseConnection(sequelize, 'persistence integration test');
   await sequelize.authenticate();
   const email = `restart-${randomUUID()}@example.test`;
   const user = await User.create({
@@ -61,6 +64,7 @@ test('data created before a process restart is available to the restarted applic
       role: user.role
     });
   } finally {
+    await assertSafeDatabaseConnection(sequelize, 'persistence test cleanup');
     await User.destroy({ where: { id: user.id } });
   }
 });

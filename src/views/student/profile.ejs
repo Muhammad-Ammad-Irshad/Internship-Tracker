@@ -52,7 +52,7 @@
       <% if (profile.cv_path) { %>
         <a class="button button-secondary button-small" href="/student/profile/cv"><i data-lucide="download"></i><%= profile.cv_original_name || 'Download current CV' %></a>
       <% } else { %>
-        <span class="status-badge status-pending"><span class="status-dot"></span>No CV uploaded</span>
+        <span class="status-badge status-pending"><span class="status-dot"></span><i class="status-icon" data-lucide="circle-alert"></i>No CV uploaded</span>
       <% } %>
       <label class="cv-dropzone" data-cv-dropzone>
         <input type="file" name="cv" accept=".pdf,application/pdf" data-cv-input>

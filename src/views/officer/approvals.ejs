@@ -37,7 +37,7 @@
                     </form>
                     <form method="post" action="/officer/companies/<%= company.id %>/reject" data-confirm-submit data-confirm-reason="true" data-confirm-title="Reject company?" data-confirm-message="Provide a reason for rejecting this company." data-confirm-text="Reject">
                       <input type="hidden" name="reason" data-confirm-reason-value>
-                      <button class="button button-danger button-small" type="submit">Reject</button>
+                      <button class="button button-danger button-small" type="submit"><i data-lucide="x"></i>Reject</button>
                     </form>
                   </div>
                 </td>
@@ -82,7 +82,7 @@
                     <% } %>
                     <form method="post" action="/officer/internships/<%= internship.id %>/reject" data-confirm-submit data-confirm-reason="true" data-confirm-title="Reject posting?" data-confirm-message="Provide a reason for rejecting this posting." data-confirm-text="Reject">
                       <input type="hidden" name="reason" data-confirm-reason-value>
-                      <button class="button button-danger button-small" type="submit">Reject</button>
+                      <button class="button button-danger button-small" type="submit"><i data-lucide="x"></i>Reject</button>
                     </form>
                   </div>
                 </td>

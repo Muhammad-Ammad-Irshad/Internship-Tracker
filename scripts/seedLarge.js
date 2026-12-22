@@ -3,6 +3,10 @@ require('dotenv').config({ quiet: true });
 const bcrypt = require('bcrypt');
 const { Sequelize } = require('sequelize');
 const configurations = require('../src/config/config');
+const {
+  assertSafeDatabaseConnection,
+  assertSafeDatabaseName
+} = require('../src/utils/databaseSafety');
 
 const databaseName = process.env.DB_NAME_PERF || 'internship_perf';
 const protectedDatabases = [
@@ -33,6 +37,7 @@ const passwordByRole = {
 };
 
 function assertSafeDatabaseTarget() {
+  assertSafeDatabaseName(databaseName, 'large performance seed');
   if (!databaseName || protectedDatabases.includes(databaseName)) {
     throw new Error(
       'Refusing to seed: DB_NAME_PERF must differ from the development and test databases.'
@@ -196,10 +201,12 @@ async function seedLargeDatabase() {
   const sequelize = new Sequelize(config);
 
   try {
-    await sequelize.authenticate();
-    const [[databaseRow]] = await sequelize.query('SELECT current_database() AS name');
-    if (databaseRow.name !== databaseName || protectedDatabases.includes(databaseRow.name)) {
-      throw new Error('Connected database is not the isolated performance database.');
+    const connectedDatabase = await assertSafeDatabaseConnection(
+      sequelize,
+      'large performance seed'
+    );
+    if (protectedDatabases.includes(connectedDatabase)) {
+      throw new Error('Connected database matches a protected development or test database.');
     }
 
     const now = new Date();

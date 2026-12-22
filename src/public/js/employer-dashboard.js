@@ -6,21 +6,14 @@
   }
 
   const applicants = JSON.parse(dataElement.textContent);
-  const textColor = getComputedStyle(document.documentElement)
-    .getPropertyValue('--color-text-muted')
-    .trim();
-  const borderColor = getComputedStyle(document.documentElement)
-    .getPropertyValue('--color-border')
-    .trim();
-
-  new window.Chart(canvas.getContext('2d'), {
+  const chart = new window.Chart(canvas.getContext('2d'), {
     type: 'bar',
     data: {
       labels: applicants.labels,
       datasets: [{
         label: 'Applicants',
         data: applicants.values,
-        backgroundColor: '#5667e8',
+        backgroundColor: '',
         borderRadius: 6
       }]
     },
@@ -30,15 +23,31 @@
       scales: {
         x: {
           beginAtZero: true,
-          ticks: { precision: 0, color: textColor },
-          grid: { color: borderColor }
+          ticks: { precision: 0 },
+          grid: { color: '' }
         },
         y: {
-          ticks: { color: textColor },
+          ticks: { color: '' },
           grid: { display: false }
         }
       },
-      plugins: { legend: { display: false } }
+      plugins: { legend: { display: false }, tooltip: { borderWidth: 1 } }
     }
   });
+
+  function updateChartTheme() {
+    const styles = getComputedStyle(document.documentElement);
+    chart.data.datasets[0].backgroundColor = styles.getPropertyValue('--chart-color-2').trim();
+    chart.options.scales.x.ticks.color = styles.getPropertyValue('--text-muted').trim();
+    chart.options.scales.x.grid.color = styles.getPropertyValue('--chart-grid').trim();
+    chart.options.scales.y.ticks.color = styles.getPropertyValue('--text-muted').trim();
+    chart.options.plugins.tooltip.backgroundColor = styles.getPropertyValue('--surface-elevated').trim();
+    chart.options.plugins.tooltip.titleColor = styles.getPropertyValue('--text').trim();
+    chart.options.plugins.tooltip.bodyColor = styles.getPropertyValue('--text').trim();
+    chart.options.plugins.tooltip.borderColor = styles.getPropertyValue('--border').trim();
+    chart.update('none');
+  }
+
+  updateChartTheme();
+  document.addEventListener('internship-theme-change', updateChartTheme);
 }());

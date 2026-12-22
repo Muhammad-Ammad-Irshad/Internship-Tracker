@@ -35,7 +35,7 @@
             <tr>
               <td><strong><%= managedUser.name %></strong><small class="table-subtext"><%= managedUser.email %></small></td>
               <td><%= managedUser.role.charAt(0).toUpperCase() + managedUser.role.slice(1) %></td>
-              <td><span class="status-badge status-<%= managedUser.is_active ? 'approved' : 'rejected' %>"><span class="status-dot"></span><%= managedUser.is_active ? 'Active' : 'Inactive' %></span></td>
+              <td><%- include('../partials/status-badge', { status: managedUser.is_active ? 'Active' : 'Inactive' }) %></td>
               <td><%= managedUser.created_at ? new Date(managedUser.created_at).toLocaleDateString() : '—' %></td>
               <td>
                 <% if (managedUser.id === user.id) { %>
@@ -43,7 +43,7 @@
                 <% } else { %>
                   <form method="post" action="/officer/users/<%= managedUser.id %>/status" data-confirm-submit data-confirm-title="<%= managedUser.is_active ? 'Deactivate account?' : 'Activate account?' %>" data-confirm-message="<%= managedUser.is_active ? 'This user will no longer be able to sign in.' : 'This user will be able to sign in again.' %>" data-confirm-text="<%= managedUser.is_active ? 'Deactivate' : 'Activate' %>">
                     <input type="hidden" name="isActive" value="<%= managedUser.is_active ? 'false' : 'true' %>">
-                    <button class="button <%= managedUser.is_active ? 'button-danger' : 'button-primary' %> button-small" type="submit"><%= managedUser.is_active ? 'Deactivate' : 'Activate' %></button>
+                    <button class="button <%= managedUser.is_active ? 'button-danger' : 'button-primary' %> button-small" type="submit"><% if (managedUser.is_active) { %><i data-lucide="x"></i><% } %><%= managedUser.is_active ? 'Deactivate' : 'Activate' %></button>
                   </form>
                 <% } %>
               </td>

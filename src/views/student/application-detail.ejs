@@ -11,11 +11,11 @@
   <article class="card student-application-detail-card">
     <div class="card-header">
       <div><h2 class="card-title">Application status</h2><p class="card-description">Your application is currently at this stage.</p></div>
-      <span class="status-badge status-<%= application.status.toLowerCase().replace(/ /g, '-') %>"><span class="status-dot"></span><%= application.status %></span>
+      <%- include('../partials/status-badge', { status: application.status }) %>
     </div>
     <% if (application.canWithdraw) { %>
       <form method="post" action="/student/applications/<%= application.id %>/withdraw" data-confirm-submit data-confirm-title="Withdraw application?" data-confirm-message="This application will be marked as withdrawn and cannot be reopened." data-confirm-text="Withdraw">
-        <button class="button button-danger" type="submit">Withdraw application</button>
+        <button class="button button-danger" type="submit"><i data-lucide="x"></i>Withdraw application</button>
       </form>
     <% } %>
   </article>

@@ -16,6 +16,7 @@ const {
   User,
   sequelize
 } = require('../src/models');
+const { assertSafeDatabaseConnection } = require('../src/utils/databaseSafety');
 
 const projectRoot = path.resolve(__dirname, '..');
 let student;
@@ -58,6 +59,7 @@ async function removeStoredFiles() {
 }
 
 async function clearTestData() {
+  await assertSafeDatabaseConnection(sequelize, 'student route test cleanup');
   await removeStoredFiles();
   await sequelize.query(
     'TRUNCATE TABLE notifications, interviews, status_history, applications, '

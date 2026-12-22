@@ -16,7 +16,7 @@
       <div><dt>Positions</dt><dd><%= internship.positions %></dd></div>
       <div><dt>Closing date</dt><dd><%= new Date(internship.closes_at).toLocaleString() %></dd></div>
       <div><dt>Location</dt><dd><%= internship.location %></dd></div>
-      <div><dt>Approval status</dt><dd><span class="status-badge status-<%= internship.approval_status %>"><span class="status-dot"></span><%= internship.approval_status %></span></dd></div>
+      <div><dt>Approval status</dt><dd><%- include('../partials/status-badge', { status: internship.approval_status }) %></dd></div>
     </dl>
     <h3 class="officer-detail-heading">Required skills</h3>
     <% if (internship.required_skills && internship.required_skills.length) { %>
@@ -56,7 +56,7 @@
         <% } %>
         <form method="post" action="/officer/internships/<%= internship.id %>/reject" data-confirm-submit data-confirm-reason="true" data-confirm-title="Reject posting?" data-confirm-message="Provide a reason for rejecting this posting." data-confirm-text="Reject">
           <input type="hidden" name="reason" data-confirm-reason-value>
-          <button class="button button-danger" type="submit">Reject posting</button>
+          <button class="button button-danger" type="submit"><i data-lucide="x"></i>Reject posting</button>
         </form>
       <% } %>
     </div>

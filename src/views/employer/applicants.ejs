@@ -38,7 +38,7 @@
               <td><%= snapshot.cgpa || (application.student.studentProfile && application.student.studentProfile.cgpa) || '—' %></td>
               <td><div class="tag-list"><% (snapshot.skills || (application.student.studentProfile && application.student.studentProfile.skills) || []).forEach((skill) => { %><span class="tag-chip"><%= skill %></span><% }); %></div></td>
               <td><%= snapshot.submitted_at ? new Date(snapshot.submitted_at).toLocaleDateString() : '—' %></td>
-              <td><span class="status-badge status-<%= application.status.toLowerCase().replace(/ /g, '-') %>"><span class="status-dot"></span><%= application.status %></span></td>
+              <td><%- include('../partials/status-badge', { status: application.status }) %></td>
             </tr>
           <% }); %>
         </tbody>

@@ -13,15 +13,15 @@
     <strong class="stat-card-value"><%= dashboardData.activePostings %></strong><small class="stat-card-caption">Approved and open</small>
   </article>
   <article class="stat-card">
-    <div class="stat-card-top"><span class="stat-card-label">Total applicants</span><span class="stat-card-icon teal"><i data-lucide="users-round"></i></span></div>
+    <div class="stat-card-top"><span class="stat-card-label">Total applicants</span><span class="stat-card-icon"><i data-lucide="users-round"></i></span></div>
     <strong class="stat-card-value"><%= dashboardData.totalApplicants %></strong><small class="stat-card-caption">Across all postings</small>
   </article>
   <article class="stat-card">
-    <div class="stat-card-top"><span class="stat-card-label">Shortlisted</span><span class="stat-card-icon amber"><i data-lucide="user-round-check"></i></span></div>
+    <div class="stat-card-top"><span class="stat-card-label">Shortlisted</span><span class="stat-card-icon"><i data-lucide="user-round-check"></i></span></div>
     <strong class="stat-card-value"><%= dashboardData.shortlisted %></strong><small class="stat-card-caption">Awaiting next steps</small>
   </article>
   <article class="stat-card">
-    <div class="stat-card-top"><span class="stat-card-label">Selected</span><span class="stat-card-icon green"><i data-lucide="badge-check"></i></span></div>
+    <div class="stat-card-top"><span class="stat-card-label">Selected</span><span class="stat-card-icon"><i data-lucide="badge-check"></i></span></div>
     <strong class="stat-card-value"><%= dashboardData.selected %></strong><small class="stat-card-caption">Successful applicants</small>
   </article>
   <article class="stat-card">
@@ -62,7 +62,7 @@
             <small><%= application.internship.title %> · <%= profile.program || application.snapshot.program || 'Program not provided' %></small>
             <small><%= application.snapshot.submitted_at ? new Date(application.snapshot.submitted_at).toLocaleDateString() : 'Submission date unavailable' %></small>
           </span>
-          <span class="status-badge status-<%= application.status.toLowerCase().replace(/ /g, '-') %>"><span class="status-dot"></span><%= application.status %></span>
+          <%- include('../partials/status-badge', { status: application.status }) %>
         </a>
       <% }); %>
     </div>

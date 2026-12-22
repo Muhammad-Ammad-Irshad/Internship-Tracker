@@ -18,7 +18,7 @@
               <td><strong><%= posting.title %></strong><small class="table-subtext"><%= posting.location %></small></td>
               <td><%= posting.positions %></td>
               <td><%= new Date(posting.closes_at).toLocaleDateString() %></td>
-              <td><span class="status-badge status-<%= posting.approval_status %>"><span class="status-dot"></span><%= posting.approval_status %></span></td>
+              <td><%- include('../partials/status-badge', { status: posting.approval_status }) %></td>
               <td><%= posting.applicantCount %></td>
               <td><%= posting.selectedCount %></td>
               <td>

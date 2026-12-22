@@ -11,7 +11,7 @@
   <article class="card application-snapshot-card">
     <div class="card-header">
       <div><h2 class="card-title">Submitted profile snapshot</h2><p class="card-description">Read-only information captured when the application was submitted.</p></div>
-      <span class="status-badge status-<%= application.status.toLowerCase().replace(/ /g, '-') %>"><span class="status-dot"></span><%= application.status %></span>
+      <%- include('../partials/status-badge', { status: application.status }) %>
     </div>
     <dl class="officer-detail-list">
       <div><dt>Student</dt><dd><%= application.snapshot.student_name || '—' %></dd></div>
@@ -41,7 +41,7 @@
           <% if (status === 'Rejected' || status === 'Selected') { %>
             <form method="post" action="/employer/applications/<%= application.id %>/status" data-confirm-submit data-confirm-title="<%= status === 'Rejected' ? 'Reject applicant?' : 'Select applicant?' %>" data-confirm-message="<%= status === 'Rejected' ? 'This decision will be recorded in the application history.' : 'This selection will count toward the posting position limit.' %>" data-confirm-text="<%= status %>">
               <input type="hidden" name="status" value="<%= status %>">
-              <button class="button <%= status === 'Rejected' ? 'button-danger' : 'button-primary' %>" type="submit"><%= status %></button>
+              <button class="button <%= status === 'Rejected' ? 'button-danger' : 'button-primary' %>" type="submit"><% if (status === 'Rejected') { %><i data-lucide="x"></i><% } %><%= status %></button>
             </form>
           <% } else { %>
             <form method="post" action="/employer/applications/<%= application.id %>/status">

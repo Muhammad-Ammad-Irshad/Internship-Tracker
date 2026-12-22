@@ -48,8 +48,10 @@ Demo sign-in accounts:
 | Student | `maddy@student.university.edu` | `maddy123` |
 | Student | `ayesha.khan@student.university.edu` | `Student@123` |
 
-The other seeded employers use the same employer password, and all seeded
-students use the same student password.
+The other seeded employers use the same employer password. Maddy uses the
+password shown above; the other seeded students use `Student@123`. Docker Compose
+defaults `SESSION_COOKIE_SECURE` to `false` for local HTTP access. Set it to
+`true` when serving the app over HTTPS.
 
 To stop the containers while preserving the database and uploaded CVs, run
 `docker compose down`. The named volumes can be deleted with

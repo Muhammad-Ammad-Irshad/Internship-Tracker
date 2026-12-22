@@ -5,6 +5,12 @@ const path = require('path');
 const { spawn } = require('child_process');
 const net = require('net');
 const { performance } = require('perf_hooks');
+const { Sequelize } = require('sequelize');
+const configurations = require('../src/config/config');
+const {
+  assertSafeDatabaseConnection,
+  assertSafeDatabaseName
+} = require('../src/utils/databaseSafety');
 
 const databaseName = process.env.DB_NAME_PERF || 'internship_perf';
 const protectedDatabases = [
@@ -14,10 +20,26 @@ const protectedDatabases = [
 const rounds = 20;
 
 function assertSafeDatabaseTarget() {
+  assertSafeDatabaseName(databaseName, 'performance check');
   if (!databaseName || protectedDatabases.includes(databaseName)) {
     throw new Error(
       'Refusing to benchmark: DB_NAME_PERF must differ from the development and test databases.'
     );
+  }
+}
+
+async function verifyDatabaseTarget() {
+  const sequelize = new Sequelize(configurations.performance);
+  try {
+    const connectedDatabase = await assertSafeDatabaseConnection(
+      sequelize,
+      'performance check'
+    );
+    if (protectedDatabases.includes(connectedDatabase)) {
+      throw new Error('Connected database matches a protected development or test database.');
+    }
+  } finally {
+    await sequelize.close();
   }
 }
 
@@ -136,6 +158,7 @@ async function stopServer(child) {
 
 async function runPerformanceCheck() {
   assertSafeDatabaseTarget();
+  await verifyDatabaseTarget();
   const port = await getAvailablePort();
   const baseUrl = `http://127.0.0.1:${port}`;
   const child = spawn(process.execPath, [path.join(__dirname, '..', 'src', 'server.js')], {

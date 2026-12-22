@@ -16,6 +16,7 @@ const {
   User,
   sequelize
 } = require('../src/models');
+const { assertSafeDatabaseConnection } = require('../src/utils/databaseSafety');
 
 let employer;
 let otherEmployer;
@@ -25,6 +26,7 @@ let internship;
 let agent;
 
 async function clearTestData() {
+  await assertSafeDatabaseConnection(sequelize, 'employer route test cleanup');
   await sequelize.query(
     'TRUNCATE TABLE notifications, interviews, status_history, applications, '
       + 'student_profiles, internships, companies, users RESTART IDENTITY CASCADE'
