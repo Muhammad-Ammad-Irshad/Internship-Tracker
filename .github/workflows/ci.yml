@@ -34,6 +34,7 @@ jobs:
       DB_NAME_TEST: internship_test
       DB_USER: postgres
       DB_PASSWORD: postgres
+      SESSION_SECRET: ci-test-secret
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -47,6 +48,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Create upload directories
+        run: mkdir -p uploads/cvs uploads/snapshots
+
       - name: Lint
         run: npm run lint
 
@@ -54,7 +58,7 @@ jobs:
         run: npm run migrate:test
 
       - name: Run tests with coverage
-        run: npm test -- --coverage
+        run: npm test -- --runInBand --coverage
 
       - name: Upload coverage
         uses: actions/upload-artifact@v4
